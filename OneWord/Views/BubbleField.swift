@@ -267,12 +267,11 @@ struct BubbleField: View {
 
     /// The neighbours' colour by rank, near to far. A ramp per appearance so the
     /// field belongs to the page it sits on: amber to mint on paper and night,
-    /// Midnight's own blue, Umber's brass going to stone.
+    /// Midnight's own blue.
     private static func ramp(_ rank: Int, of n: Int, _ look: Appearance,
                              _ scheme: ColorScheme) -> Color {
         let (near, far): (SIMD3<Double>, SIMD3<Double>) = switch look {
         case .midnight: ([168, 199, 250], [126, 156, 236])
-        case .umber:    ([226, 186, 120], [168, 148, 116])
         case .system:
             scheme == .dark ? ([255, 204, 77], [64, 214, 140])
                             : ([255, 222, 120], [146, 226, 182])

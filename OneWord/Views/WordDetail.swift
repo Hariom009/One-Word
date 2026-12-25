@@ -606,7 +606,9 @@ private struct HomeHero: View {
     var body: some View {
         ZStack {
             // Color.clear takes the size it's given; fill art overflows it and gets clipped.
-            Color.clear.overlay { art }.clipped()
+            // Pinned to the top: a wide Mac pane makes a photo taller than the hero, and the
+            // foot is under the fade anyway — so the overflow is spent there, not on the top.
+            Color.clear.overlay(alignment: .top) { art }.clipped()
             LinearGradient(colors: [t.background.opacity(0.6), t.background.opacity(0)],
                            startPoint: .top, endPoint: .bottom)
                 .frame(height: 160)

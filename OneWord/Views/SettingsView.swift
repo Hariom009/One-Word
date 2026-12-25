@@ -435,12 +435,11 @@ private struct AppearanceTile: View {
         switch mode {
         case .system:   HStack(spacing: 0) { page(.light, as: .system); page(.dark, as: .system) }
         case .midnight: page(.midnight, as: .midnight)
-        case .umber:    page(.umber, as: .umber)
         }
     }
 
     /// Each page in the face it would really get: Midnight's in the sans, the rest
-    /// in the serif or the marker — not all four in whichever face is on right now.
+    /// in the serif or the marker — not all three in whichever face is on right now.
     private func page(_ t: Theme, as mode: Appearance) -> some View {
         var look = doodle
         look.appearance = mode

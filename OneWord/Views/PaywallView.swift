@@ -6,7 +6,7 @@
 //  Yearly picked — and one sky button whose label follows the pick. No sign-in:
 //  StoreKit's Apple ID is the identity, as everywhere else Premium is sold. The
 //  welcome is from the "Pencil Cat Mascot" canvas. It wears the app's own palette —
-//  Midnight, Umber, or System's dark — and the canvas's Cat paper only when the reader
+//  Midnight or System's dark — and the canvas's Cat paper only when the reader
 //  picked System and the system is light. Premium's own colour is `Theme.sky`.
 //
 //  On the Mac this is its own two-column window (OneWordApp), and the welcome is a

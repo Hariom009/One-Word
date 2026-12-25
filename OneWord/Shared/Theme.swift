@@ -7,8 +7,7 @@
 //  ground under a band of deep blue, frosted tiles, a light-blue accent — and only
 //  the app paints with it (DoodleTheme.swift's `Theme.of(_:_:)`). The widget reads
 //  no Theme at all: it paints black or white by the scheme, and is in this file's
-//  audience only for `Font.serif`. So nothing app-only may be named here. Umber is
-//  the other painted palette: warm, flat and opaque, with no glow at all.
+//  audience only for `Font.serif`. So nothing app-only may be named here.
 //  ponytail: uses the system serif (New York) for headwords; bundle Newsreader +
 //  Tiro Devanagari fonts later for pixel-exact type.
 //
@@ -84,24 +83,6 @@ struct Theme {
         tiles:      true
     )
 
-    /// Dark-only, and Midnight's opposite on every axis: where that one gets its depth
-    /// from light — a band, glass over it — this one gets it from temperature, and
-    /// nothing glows or floats. A warm charcoal lifted just off black so it reads as
-    /// stock rather than void, parchment ink, and one hue, brass, spent on the Hindi
-    /// rule. It keeps the serif, the hairlines and the corners as drawn, so roundness,
-    /// glow and tiles are left at their defaults on purpose. Surfaces are opaque.
-    static let umber = Theme(
-        background: Color(hex: 0x161412),
-        surface:    Color(hex: 0x1F1C19),
-        ink:        Color(hex: 0xEDE6DA),
-        muted:      Color(hex: 0x9C9284),
-        definition: Color(hex: 0xDDD5C8),
-        example:    Color(hex: 0xB9AFA0),
-        accent:     Color(hex: 0xD0A667),
-        rule:       Color(hex: 0xD0A667).opacity(0.55),
-        hairline:   Color(hex: 0xEDE6DA).opacity(0.10)
-    )
-
     static func of(_ scheme: ColorScheme) -> Theme { scheme == .dark ? .dark : .light }
 }
 
@@ -112,6 +93,9 @@ extension EnvironmentValues {
     /// end of their chain — outside `paneHeader`, so the header's copy of the ground
     /// goes flat with the pane instead of leaving a band hanging over it.
     @Entry var paneGlow = true
+    /// A pane's own band, in place of the palette's — an owner's Profile wears violet on
+    /// every appearance. Nil leaves the palette's glow and `paneGlow` to decide.
+    @Entry var paneTint: Color? = nil
 }
 
 /// A pane's ground: the palette's background and, where the palette has a glow and
@@ -120,6 +104,7 @@ extension EnvironmentValues {
 struct PaneGround: View {
     let t: Theme
     @Environment(\.paneGlow) private var banded
+    @Environment(\.paneTint) private var tint
 
     /// In points, never a share of the bounds. `PaneHeader` paints this same ground
     /// again in a 52pt strip over the pane, and the two only meet without a seam if
@@ -129,16 +114,17 @@ struct PaneGround: View {
     private static let bandHeight: CGFloat = 330
 
     var body: some View {
+        let glow = tint ?? (banded ? t.glow : .clear)
         t.background
             .overlay(alignment: .top) {
-                if t.glow != .clear && banded {
+                if glow != .clear {
                     // Plain alpha, no blend mode. Full at the edge, half by 45% of
                     // the band, gone at its foot — and faded to the glow at zero
                     // opacity rather than to `.clear`, which drags the ramp
                     // through grey on the way down.
-                    LinearGradient(stops: [.init(color: t.glow, location: 0),
-                                           .init(color: t.glow.opacity(0.5), location: 0.45),
-                                           .init(color: t.glow.opacity(0), location: 1)],
+                    LinearGradient(stops: [.init(color: glow, location: 0),
+                                           .init(color: glow.opacity(0.5), location: 0.45),
+                                           .init(color: glow.opacity(0), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
                         .frame(height: Self.bandHeight)
                 }
