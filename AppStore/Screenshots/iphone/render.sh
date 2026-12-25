@@ -12,4 +12,7 @@ for ((i = 0; i < COUNT; i++)); do
     --screenshot="$PWD/framed/0$((i + 1)).png" "file://$PWD/frame.html?n=$i" 2>/dev/null
 done
 rm -rf "$PROFILE"
-sips -g pixelWidth -g pixelHeight framed/*.png | grep -v '^$'
+# App Store Connect requires the 6.3" size (1206x2622); 6.9" is the optional large slot.
+mkdir -p framed_6.3
+sips -z 2622 1206 framed/*.png --out framed_6.3 >/dev/null
+sips -g pixelWidth -g pixelHeight framed/*.png framed_6.3/*.png | grep -v '^$'

@@ -354,7 +354,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "OneWordWidget/OneWordWidget-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "OneWordWidget/OneWordWidget-iOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = LAP54KU2SV;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OneWordWidget/Info.plist;
@@ -388,7 +388,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "OneWordWidget/OneWordWidget-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "OneWordWidget/OneWordWidget-iOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = LAP54KU2SV;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OneWordWidget/Info.plist;
@@ -550,7 +550,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "OneWord/OneWord-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "OneWord/OneWord-iOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = LAP54KU2SV;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -597,7 +597,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "OneWord/OneWord-iOS.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "OneWord/OneWord-iOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = LAP54KU2SV;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
