@@ -8,8 +8,8 @@
 //
 
 enum Features {
-    /// The paywall, the gates, the sidebar plan tag. Off: every shelf in Wordbook.all is free
-    /// and Premium is a tag only — sold in Profile (ProfileView.plans), it unlocks nothing.
+    /// Everything that sells or shows Premium: the paywall, Profile's plan card, the gates, the
+    /// plan tag. Off: every shelf in Wordbook.all is free and StoreKit is never asked anything.
     static let premium = false
     /// The Practice pane and its Settings section.
     static let practice = false

@@ -113,6 +113,10 @@ Rules that have already cost something:
 
 ## Premium — where the lock lives
 
+**Off in this build** (`Features.premium = false`): nothing sells or shows Premium, StoreKit is
+never asked anything, no word is locked, and every dictionary `Shelves.json` shows is free. The
+rest of this section describes the flag on.
+
 Everyday English (and Bookmarks) is free; every other dictionary unlocks with Premium:
 a lifetime non-consumable, or a yearly or monthly auto-renewable subscription (one group).
 Plan: `Docs/02_Plan/Resolved/PREMIUM_PLAN_RESOLVED.md`.
@@ -122,7 +126,8 @@ Plan: `Docs/02_Plan/Resolved/PREMIUM_PLAN_RESOLVED.md`.
   carry no `appAccountToken`. StoreKit already shares entitlements across every Mac and
   iPhone on that Apple ID (one bundle id, so Universal Purchase), and lists a subscription
   in `currentEntitlements` only while it's active — no expiry dates are checked here.
-  Premium never reads `AuthViewModel`; it loads at launch whatever `Features.accounts` says.
+  Premium never reads `AuthViewModel`; with `Features.premium` on it loads at launch whatever
+  `Features.accounts` says.
 - **Local testing:** `StoreKit/OneWord.storekit` (the OneWord scheme's Run action) holds all
   three products. The paywall (`Views/PaywallView.swift`) sells all three; `UnlockButton`
   elsewhere sells lifetime.

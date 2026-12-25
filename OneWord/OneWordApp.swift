@@ -96,7 +96,7 @@ struct OneWordApp: App {
                                                    appearance: look))
                 .preferredColorScheme(look.colorScheme)
                 // Premium belongs to the App Store's Apple ID, not a sign-in: no one to wait for.
-                // Always: Profile sells it even while Features.premium keeps it a tag.
+                // Does nothing while Features.premium is off.
                 .task { await premium.load() }
                 // The widget reads the unlock from the App Group; tell it to look again.
                 .onChange(of: premium.isUnlocked) { WidgetCenter.shared.reloadAllTimelines() }
@@ -112,6 +112,7 @@ struct OneWordApp: App {
         // The Mac's paywall is its own window, opened only by Profile's Buy pill.
         Window("Premium", id: PaywallView.windowID) {
             PaywallView()
+                .modifier(ClosesWhenPremiumIsOff())
                 .environment(premium)
                 // A scene of its own, so the look is handed in again: the same palette and
                 // scheme as the main window, not the light default.
@@ -129,3 +130,19 @@ struct OneWordApp: App {
         #endif
     }
 }
+
+#if os(macOS)
+/// Nothing opens the Premium window while Features.premium is off, but macOS can restore one
+/// an older build left open: it shows nothing and closes itself.
+private struct ClosesWhenPremiumIsOff: ViewModifier {
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    func body(content: Content) -> some View {
+        if Features.premium {
+            content
+        } else {
+            Color.clear.onAppear { dismissWindow(id: PaywallView.windowID) }
+        }
+    }
+}
+#endif

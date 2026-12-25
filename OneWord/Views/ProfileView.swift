@@ -82,7 +82,9 @@ struct ProfileView: View {
                 if editing { picture(t) }
                 stats(t)
                 if fluencyGoal && premium.allows(Wordbook.german.id) { goal(t) }
-                if premium.isUnlocked { premiumCard(t) } else { plans(t) }
+                if Features.premium {
+                    if premium.isUnlocked { premiumCard(t) } else { plans(t) }
+                }
                 details(t)
                 rows(t)
                 if Features.accounts { footer(t) }
