@@ -12,7 +12,7 @@ just sits on the Mac's display and rotates daily.
 ## Platform & stack
 | | |
 |---|---|
-| Platform | macOS 14+ and iOS/iPadOS 17+ from the same two targets (widget target via WidgetKit). iPad shows the Mac layout. |
+| Platform | macOS 14+ and iOS 17+ from the same two targets (widget target via WidgetKit). iPhone only: iPad runs it in compatibility mode, and once iPad ships it can't be dropped. |
 | UI | SwiftUI |
 | Architecture | MVVM (see [ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Language | Swift 5.0 |

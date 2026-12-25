@@ -46,12 +46,11 @@
 <script>
   // Edit headlines here; order = App Store order.
   const SLIDES = [
-    ["raw/graph.png",         "One word a day",           "Explained in English and Hindi, with every word around it."],
-    ["raw/home_pictures.png", "Words you can see",        "The Picture Book pairs 243 everyday words with a photo."],
-    ["raw/dictionaries.png",  "Eight dictionaries",       "Emotions, Idioms, Philosophy, Sanskrit, Cats & Dogs and more."],
-    ["raw/home_pets.png",     "Hear what your pet means", "Cats & Dogs: every purr and bark, with the real sound."],
-    ["raw/home_sanskrit.png", "Sanskrit, made simple",    "216 Sanskrit words explained for Hindi readers."],
-    ["raw/search.png",        "Search 24,000+ words",     "Every dictionary at once. Each result says where it's from."],
+    ["raw/home.png", "One word a day", "Meaning in English and Hindi, with an example."],
+    ["raw/graph.png", "Find words in the same vein", "Every word leads to its neighbours. Click one to explore."],
+    ["raw/home_pets.png", "Hear what your pet means", "33 cat and dog sounds, explained in English and Hindi."],
+    ["raw/dictionaries.png", "Two dictionaries", "Everyday English, and the sounds of Cats & Dogs."],
+    ["raw/search.png", "Search 5,500+ words", "Both dictionaries at once. Each result says where it's from."],
   ];
   const n = +new URLSearchParams(location.search).get("n") || 0;
   document.getElementById("shot").src = SLIDES[n][0];

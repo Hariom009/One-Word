@@ -99,7 +99,8 @@ One exception. `OneWord/Shared/` files are *also* referenced by explicit path in
 Move a file, and grep these too — they name paths as strings, so the compiler won't catch it:
 
 - `tools/check_*.sh` — compile source by path.
-- `site/public/privacy.html` — the privacy policy states what the app stores and fetches:
+- `site/public/privacy.html` — the privacy policy states what the app stores, syncs and fetches:
+  what `CloudSync` mirrors to iCloud, and, once `Features.accounts` is on,
   `AuthViewModel.publishJoinDate`, the use of `photoURL`, the fields in `FeedbackViewModel.send`,
   and the Firebase products linked in `project.pbxproj`. Change any of those and re-read the page.
 - `.claude/workflows/*.js` and `.claude/commands/*.md` — tell agents which files to read.
