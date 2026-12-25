@@ -49,6 +49,8 @@ struct ProfileView: View {
     @Environment(\.openWindow) private var openWindow
     /// The plan row's perks, folded until "What's included" is tapped.
     @State private var perksShown = false
+    /// The owner's plan card, closed with its cross. Stored, so it stays closed.
+    @AppStorage("planCardHidden") private var planCardHidden = false
     @State private var managing = false
     @Environment(\.openURL) private var openURL
 
@@ -82,7 +84,13 @@ struct ProfileView: View {
                 if editing { picture(t) }
                 stats(t)
                 if fluencyGoal && premium.allows(Wordbook.german.id) { goal(t) }
-                if premium.isUnlocked { premiumCard(t) } else { plans(t) }
+                if Features.premium {
+                    if !premium.isUnlocked {
+                        plans(t)
+                    } else if !planCardHidden {
+                        premiumCard(t).transition(.opacity)
+                    }
+                }
                 details(t)
                 rows(t)
                 if Features.accounts { footer(t) }
@@ -109,6 +117,14 @@ struct ProfileView: View {
         .manageSubscriptionsSheet(isPresented: $managing)
         #endif
         .environment(\.paneGlow, false)
+        .environment(\.paneTint, Self.ownerBand(scheme, owned: premium.isUnlocked))
+    }
+
+    /// An owner's Profile wears a violet band across its top edge on every appearance:
+    /// the café card's deep violet at night, its lilac on paper, where the header's ink
+    /// is black. RootView's sidebar asks too, so Midnight's painted one meets it.
+    static func ownerBand(_ scheme: ColorScheme, owned: Bool) -> Color? {
+        owned ? (scheme == .dark ? Color(hex: 0x2E2370) : lilac) : nil
     }
 
     /// The plans: their own window on the Mac, a sheet on iPhone and iPad.
@@ -122,43 +138,48 @@ struct ProfileView: View {
 
     // MARK: - Header
 
-    /// Face, name, email, and the one button that puts the pane into edit mode.
-    /// A phone stacks the three in the middle, with Edit up in the strip.
-    @ViewBuilder private func header(_ t: Theme) -> some View {
-        if isPhone {
-            VStack(spacing: 14) {
-                AvatarFace(avatar: shownAvatar, url: auth.photoURL,
-                           photo: photo, size: 96, muted: t.muted, ringed: premium.isUnlocked)
-                    .overlay(Circle().strokeBorder(t.hairline))
-                    .modifier(SkyRing(on: premium.isUnlocked))
-                VStack(spacing: 4) {
-                    nameLine(t).multilineTextAlignment(.center)
-                    if premium.isUnlocked { PlanTag(text: "Premium", premium: true) }
-                    emailLine(t)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-        } else {
-            HStack(alignment: .center, spacing: 18) {
-                AvatarFace(avatar: shownAvatar, url: auth.photoURL,
-                           photo: editing ? draftPhoto : photo, size: 76, muted: t.muted,
-                           ringed: premium.isUnlocked)
-                    .overlay(Circle().strokeBorder(t.hairline))
-                    .modifier(SkyRing(on: premium.isUnlocked))
+    /// Face beside name and email, and the one button that puts the pane into edit mode.
+    /// A phone keeps Edit up in the strip, and has no room for the tag beside the name,
+    /// so there it sits under it.
+    private func header(_ t: Theme) -> some View {
+        HStack(alignment: .center, spacing: isPhone ? 16 : 18) {
+            AvatarFace(avatar: shownAvatar, url: auth.photoURL,
+                       photo: editing ? draftPhoto : photo, size: isPhone ? 84 : 76, muted: t.muted)
 
-                VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 5) {
+                if isPhone {
+                    nameLine(t)
+                    if premium.isUnlocked { memberTag }
+                } else {
                     HStack(spacing: 10) {
                         nameLine(t)
-                        if premium.isUnlocked && !editing { PlanTag(text: "Premium", premium: true) }
+                        if premium.isUnlocked && !editing { memberTag }
                     }
-                    emailLine(t)
                 }
-
-                Spacer(minLength: 8)
-                editControls(t)
+                emailLine(t)
             }
+
+            Spacer(minLength: 8)
+            if !isPhone { editControls(t) }
         }
+        .padding(.top, isPhone ? 4 : 0)
+    }
+
+    /// An owner's tag by the name, in the plan card's violet (lilac on the night band) —
+    /// what still says Premium once that card has been closed.
+    private var memberTag: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "checkmark.seal.fill")
+                .accessibilityHidden(true)
+            Text("Premium member")
+                .textCase(.uppercase).tracking(1.2)
+        }
+        .font(.system(size: 10, weight: .bold))
+        .foregroundStyle(scheme == .dark ? Self.lilacInk : .white)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(scheme == .dark ? Self.lilac : Self.violet, in: Capsule())
+        .padding(.vertical, 2)
     }
 
     @ViewBuilder private func nameLine(_ t: Theme) -> some View {
@@ -180,6 +201,7 @@ struct ProfileView: View {
                 .tracking(doodle.tracking(28))
                 .foregroundStyle(t.ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)   // a long name beside the face, on a phone
         }
     }
 
@@ -550,7 +572,7 @@ struct ProfileView: View {
         violetCard(offerLine) { lilacPill("See plans") }
     }
 
-    /// The violet card both plans share: the fill, a lilac glow, the café cat at its table,
+    /// The free reader's violet card: the fill, a lilac glow, the café cat at its table,
     /// and a column with the title and one line at the top, `actions` on the bottom edge.
     private func violetCard<Actions: View>(_ line: String,
                                            @ViewBuilder actions: () -> Actions) -> some View {
@@ -630,49 +652,124 @@ struct ProfileView: View {
             .disabled(premium.phase == .purchasing)
     }
 
-    /// An owner's plan: the same violet card, now saying what you have and when it
-    /// renews, with Manage (subscriptions) and "What's included", which unfolds the perks
-    /// (PaywallView.perks — mock for now) under the card.
+    /// The owner's card is paper on every appearance, with violet for what you can press.
+    private static let violet = Color(hex: 0x4C36B8)
+    private static let paperFill = LinearGradient(colors: [.white, Color(hex: 0xF3EEFF)],
+                                                  startPoint: .topLeading, endPoint: .bottomTrailing)
+
+    /// An owner's plan: a white card of its own, the cat off to its cushion. What you have
+    /// and when it renews on top; under a rule, a bar of equal halves — Manage
+    /// (subscriptions) and "What's included", which unfolds the perks (PaywallView.perks —
+    /// mock for now) inside the card, so the bar stays under the pointer to fold them again.
     private func premiumCard(_ t: Theme) -> some View {
         let name = PaywallView.name(premium.plan ?? Premium.productID)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let inset: CGFloat = isPhone ? 20 : 18
         return section("Plan", t) {
-            VStack(alignment: .leading, spacing: 14) {
-                violetCard("\(name) \u{00B7} \(renewal)") {
-                    HStack(spacing: 14) {
-                        if premium.subscribed {
-                            Button { manage() } label: {
-                                lilacPill("Manage")
-                                    // A thumb-sized target around the small pill.
-                                    .frame(minHeight: isPhone ? 44 : 28)
-                                    .contentShape(Rectangle())
-                            }
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .accessibilityHidden(true)
+                            Text("Active")
+                                .textCase(.uppercase).tracking(1.2)
+                        }
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Self.violet)
+                        Text("One Word Premium")
+                            .font(doodle.face(isPhone ? 18 : 16, .bold))
+                            .minimumScaleFactor(0.8)
+                        Text("\(name) \u{00B7} \(renewal)")
+                            .font(.system(size: 12))
+                            .opacity(0.62)
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(.catCushion)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: isPhone ? 96 : 84)
+                        .accessibilityHidden(true)
+                }
+                // The cushion keeps clear of the cross in the corner.
+                .padding(.leading, inset)
+                .padding(.trailing, inset + 12)
+                .padding(.vertical, 14)
+
+                paperRule
+                HStack(spacing: 0) {
+                    if premium.subscribed {
+                        Button { manage() } label: { barLabel { Text("Manage") } }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Manage subscription")
-                        }
-                        includedButton
+                        Rectangle().fill(Self.lilac).frame(width: 1)
                     }
+                    includedButton
                 }
+                // Fixed, so the halves' rule has a height; thumb-sized on a phone.
+                .frame(height: isPhone ? 46 : 38)
+
                 if perksShown {
-                    VStack(alignment: .leading, spacing: 9) {
-                        ForEach(PaywallView.perks, id: \.self) { perk in
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .heavy))
-                                    .foregroundStyle(Self.lilac)
-                                    .padding(.top, 2)
-                                    .accessibilityHidden(true)
-                                Text(perk)
-                                    .font(.system(size: 14))
-                                    .foregroundStyle(t.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        paperRule
+                        VStack(alignment: .leading, spacing: 9) {
+                            ForEach(PaywallView.perks, id: \.self) { perk in
+                                HStack(alignment: .top, spacing: 10) {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 11, weight: .heavy))
+                                        .foregroundStyle(Self.violet)
+                                        .padding(.top, 2)
+                                        .accessibilityHidden(true)
+                                    Text(perk)
+                                        .font(.system(size: 14))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, inset)
+                        .padding(.vertical, 14)
                     }
-                    .padding(.horizontal, 4)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(.opacity)
                 }
             }
+            .foregroundStyle(Self.lilacInk)
+            .background(Self.paperFill)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Self.lilac))
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    withAnimation(.easeOut(duration: 0.35)) { planCardHidden = true }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(Self.violet)
+                        .frame(width: 22, height: 22)
+                        .background(Self.lilac.opacity(0.7), in: Circle())
+                        // A thumb-sized target around the small disc.
+                        .frame(width: isPhone ? 44 : 30, height: isPhone ? 44 : 30)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Hide this card for good")
+                .accessibilityLabel("Hide plan card")
+                .accessibilityHint("It won\u{2019}t come back")
+            }
+            .shadow(color: Self.violet.opacity(0.16), radius: 14, y: 8)
         }
+    }
+
+    private var paperRule: some View { Rectangle().fill(Self.lilac).frame(height: 1) }
+
+    /// One half of the owner card's bar: a centred violet label, the whole half its target.
+    private func barLabel<L: View>(@ViewBuilder _ label: () -> L) -> some View {
+        label()
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Self.violet)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
     }
 
     /// "Renews 12 Nov 2027", "Ends …" once cancelled, or Lifetime's "Yours for good".
@@ -685,17 +782,15 @@ struct ProfileView: View {
 
     private var includedButton: some View {
         Button { withAnimation(.snappy) { perksShown.toggle() } } label: {
-            HStack(spacing: 5) {
-                Text("What\u{2019}s included")
-                    .font(.system(size: 12, weight: .semibold))
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .bold))
-                    .rotationEffect(.degrees(perksShown ? 90 : 0))
-                    .accessibilityHidden(true)
+            barLabel {
+                HStack(spacing: 5) {
+                    Text("What\u{2019}s included")
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .rotationEffect(.degrees(perksShown ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
             }
-            .foregroundStyle(.white.opacity(0.85))
-            .frame(minHeight: isPhone ? 44 : 28)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(perksShown ? "Expanded" : "Collapsed")
@@ -728,17 +823,6 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
             }
 
-            if isPhone {
-                // Bookmarks has no tab on a phone (RootView.tabOrder), so it gets a row here.
-                NavigationLink { WordListView(wordbook: .saved) } label: {
-                    row(t, "Bookmarks") {
-                        GlyphIcon(.bookmarks, size: 15).foregroundStyle(t.muted)
-                    }
-                }
-                .buttonStyle(.plain)
-                separator(t)
-            }
-
             Button { pane = .settings } label: {
                 row(t, "Settings") {
                     GlyphIcon(.settings, size: 15)
@@ -748,11 +832,6 @@ struct ProfileView: View {
             .buttonStyle(.plain)
         }
         .background { if isPhone { ProfileCard(t: t) } }
-    }
-
-    /// The rule between two rows of the phone's card, inset past the icon column.
-    private func separator(_ t: Theme) -> some View {
-        Rectangle().fill(t.hairline).frame(height: 1).padding(.leading, 42)
     }
 
     private func row<Icon: View>(_ t: Theme, _ title: String,
@@ -885,8 +964,6 @@ struct AvatarFace: View {
     let photo: Data?
     let size: CGFloat
     let muted: Color
-    /// The head without its own circle, for a face the sky ring already frames.
-    var ringed = false
 
     var body: some View {
         Group {
@@ -934,8 +1011,8 @@ struct AvatarFace: View {
 
     /// The generic head, for a face with no picture behind it yet.
     private var head: some View {
-        Image(systemName: ringed ? "person.fill" : "person.crop.circle")
-            .font(.system(size: size * (ringed ? 0.42 : 0.8)))
+        Image(systemName: "person.crop.circle")
+            .font(.system(size: size * 0.8))
             .foregroundStyle(muted)
     }
 }
@@ -1001,20 +1078,4 @@ struct LearnedSeal: View {
         .environment(AuthViewModel())
         .environment(PremiumViewModel())
         .frame(width: 780, height: 720)
-}
-
-/// An owner's face wears a ring of Premium's sky, a hair off the photo.
-private struct SkyRing: ViewModifier {
-    let on: Bool
-    @Environment(\.colorScheme) private var scheme
-
-    func body(content: Content) -> some View {
-        if on {
-            content
-                .padding(4)
-                .overlay(Circle().strokeBorder(Theme.skyMark(scheme), lineWidth: 2.5))
-        } else {
-            content
-        }
-    }
 }

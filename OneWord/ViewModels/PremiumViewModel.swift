@@ -48,7 +48,9 @@ final class PremiumViewModel {
 
     init() {
         // The cache first, so an owner never sees the shelf flash locked while StoreKit answers.
-        isUnlocked = Premium.isUnlocked
+        // Features.premium off: never an owner, so no ring, tag or spark, and StoreKit is left alone.
+        isUnlocked = Features.premium && Premium.isUnlocked
+        guard Features.premium else { return }
         // Purchases from another Mac, Ask to Buy approvals, refunds, revocations — all one path.
         updates = Task { [weak self] in
             for await update in Transaction.updates {
@@ -58,8 +60,7 @@ final class PremiumViewModel {
         }
     }
 
-    /// While Features.premium is off, owning Premium opens nothing: it's the Profile tag only.
-    func allows(_ id: String) -> Bool { Premium.allows(id, unlocked: Features.premium && isUnlocked) }
+    func allows(_ id: String) -> Bool { Premium.allows(id, unlocked: isUnlocked) }
 
     /// What's in the way of buying, if anything — shown in place of the pitch.
     var problem: String? {
@@ -73,6 +74,7 @@ final class PremiumViewModel {
     /// Entitlements first — they're on this Mac and work offline — then the price, which
     /// needs the network. Neither waits on the other's failure.
     func load() async {
+        guard Features.premium else { return }
         await refresh()
         let found = (try? await Product.products(for: Premium.productIDs)) ?? []
         products = Dictionary(found.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -162,10 +164,9 @@ final class PremiumViewModel {
 
     /// Always writes through — that heals a stale cache and walks a locked pick home — but
     /// only touches the observed flag when it changes, so nothing redraws for nothing.
-    /// With Features.premium off the App Group is never written, so the widget and the
-    /// reader's pick behave exactly as for a free reader.
+    /// Never reached with Features.premium off: nothing loads, buys or restores.
     private func set(_ owned: Bool) {
-        if Features.premium { Premium.set(unlocked: owned) }
+        Premium.set(unlocked: owned)
         if owned != isUnlocked { isUnlocked = owned }
     }
 

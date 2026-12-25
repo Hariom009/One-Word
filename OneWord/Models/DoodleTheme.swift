@@ -149,7 +149,6 @@ extension Theme {
         // No `default`: a new appearance has to name its palette here to compile.
         switch look.appearance {
         case .midnight: return .midnight
-        case .umber:    return .umber
         case .system:   return .of(scheme)
         }
     }

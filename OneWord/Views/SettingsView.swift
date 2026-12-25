@@ -218,20 +218,6 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        rule(t)
-                        // Last, after the two ways of reaching us: the policy reads as
-                        // their footnote. A Link, not a Button + openURL, so VoiceOver
-                        // announces it as a link to a web page.
-                        Link(destination: FeedbackViewModel.privacyPolicy) {
-                            row("Privacy Policy", "What the app keeps, and what it doesn't.", t) {
-                                Image(systemName: "arrow.up.right")
-                                    .font(.system(size: 14))
-                                    .foregroundStyle(t.muted)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Open the privacy policy")
                     }
                     if mailFailed {
                         // Renders above the section's note. A transient error
@@ -243,6 +229,25 @@ struct SettingsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                }
+
+                // Its own section, behind no flag: App Review wants the policy reachable
+                // inside every build, with or without Feedback.
+                section("About", t) {
+                    card(t) {
+                        // A Link, not a Button + openURL, so VoiceOver announces it as a
+                        // link to a web page.
+                        Link(destination: FeedbackViewModel.privacyPolicy) {
+                            row("Privacy Policy", "What the app keeps, and what it doesn't.", t) {
+                                Image(systemName: "arrow.up.right")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(t.muted)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Open the privacy policy")
+                    }
                 }
             }
             .frame(maxWidth: 520, alignment: .leading)
@@ -435,12 +440,11 @@ private struct AppearanceTile: View {
         switch mode {
         case .system:   HStack(spacing: 0) { page(.light, as: .system); page(.dark, as: .system) }
         case .midnight: page(.midnight, as: .midnight)
-        case .umber:    page(.umber, as: .umber)
         }
     }
 
     /// Each page in the face it would really get: Midnight's in the sans, the rest
-    /// in the serif or the marker — not all four in whichever face is on right now.
+    /// in the serif or the marker — not all three in whichever face is on right now.
     private func page(_ t: Theme, as mode: Appearance) -> some View {
         var look = doodle
         look.appearance = mode

@@ -194,6 +194,9 @@ struct HomeView: View {
                     ForEach(slots, id: \.self) { slot in
                         card(slot, t)
                             .frame(height: screen.size.height)
+                            // Opaque: a page is see-through below its hero, and Midnight's
+                            // band — fixed behind the feed — showed in that gap as it passed.
+                            .background(t.background)
                             .id(slot)
                     }
                     if day == nil {
@@ -207,8 +210,9 @@ struct HomeView: View {
             // `.viewAligned`, not `.paging`: paging snaps by the container, which is the
             // short measure above, so a full-height page and a container-high snap would
             // drift further apart with every swipe. View-aligned snapping follows the
-            // pages themselves, so the two can never disagree.
-            .scrollTargetBehavior(.viewAligned)
+            // pages themselves, so the two can never disagree. `.always`: one swipe, one
+            // word, however hard the flick — unlimited, a quick one ran through nine days.
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
             .scrollPosition(id: $feedPage)
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)

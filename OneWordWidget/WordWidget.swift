@@ -46,12 +46,21 @@ enum WidgetDictionary: String, AppEnum {
     }
 }
 
+/// What the Edit menu lists: Follow App Settings, and only the shelves this build shows
+/// (Shelves.json). The enum keeps every case so a widget set to a now-hidden shelf still
+/// decodes; `resource` turns that pick into Everyday English.
+struct VisibleDictionaries: DynamicOptionsProvider {
+    func results() async throws -> [WidgetDictionary] {
+        WidgetDictionary.allCases.filter { $0 == .followApp || Shelves.isVisible($0.rawValue) }
+    }
+}
+
 /// The widget's configuration: which dictionary to show. Editable per widget.
 struct SelectDictionaryIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Dictionary"
     static var description = IntentDescription("Choose which dictionary the widget shows.")
 
-    @Parameter(title: "Dictionary", default: .followApp)
+    @Parameter(title: "Dictionary", default: .followApp, optionsProvider: VisibleDictionaries())
     var dictionary: WidgetDictionary
 }
 

@@ -280,6 +280,9 @@ struct RootView: View {
         .background {
             if doodle.appearance.paintsPalette {
                 PaneGround(t: t).environment(\.paneGlow, pane.takesBand)
+                    // An owner's Profile has a band of its own; meet that one too.
+                    .environment(\.paneTint, pane == .profile
+                                 ? ProfileView.ownerBand(scheme, owned: premium.isUnlocked) : nil)
             }
         }
         .sheet(isPresented: $writing) { FeedbackView(theme: t, model: feedback) }

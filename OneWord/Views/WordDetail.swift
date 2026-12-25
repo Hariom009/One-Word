@@ -499,7 +499,7 @@ struct WordDetail: View {
     private var shelfID: String { shelf ?? dictionaryID }
 
     /// A word from a shelf Premium hasn't opened — reached from search, or a Learned row.
-    private var locked: Bool { !premium.allows(shelfID) }
+    private var locked: Bool { Features.premium && !premium.allows(shelfID) }
 
     /// A bundled photo, `OneWord/Pictures/<name>.jpg`. `named:` caches the decode, so
     /// a cover-flow swipe re-rendering three pages a frame doesn't decode them again.
@@ -606,7 +606,9 @@ private struct HomeHero: View {
     var body: some View {
         ZStack {
             // Color.clear takes the size it's given; fill art overflows it and gets clipped.
-            Color.clear.overlay { art }.clipped()
+            // Pinned to the top: a wide Mac pane makes a photo taller than the hero, and the
+            // foot is under the fade anyway — so the overflow is spent there, not on the top.
+            Color.clear.overlay(alignment: .top) { art }.clipped()
             LinearGradient(colors: [t.background.opacity(0.6), t.background.opacity(0)],
                            startPoint: .top, endPoint: .bottom)
                 .frame(height: 160)
