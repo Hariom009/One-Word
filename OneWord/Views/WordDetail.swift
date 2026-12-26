@@ -71,7 +71,6 @@ struct WordDetail: View {
     @AppStorage("relatedAsGraph") private var relatedAsGraph = false
     @AppStorage("showHindi", store: AppGroup.defaults) private var showHindi = true
     @AppStorage("showExample", store: AppGroup.defaults) private var showExample = true
-    @Environment(PremiumViewModel.self) private var premium
 
     /// The picked appearance; `.face()` is its display face.
     @Environment(\.doodle) private var doodle
@@ -85,12 +84,10 @@ struct WordDetail: View {
             // word: its own ground, and its buttons in a bare header (no app name).
             page
                 .paneBackground(Theme.of(scheme, doodle))
-                // No bookmark on a locked word: a bookmark keeps the whole entry, and
-                // Bookmarks is free — it would hand the meaning over.
                 // Opened as a sheet (`close` set): no Back. A swipe closes it on a phone and
                 // Esc on the Mac. Pushed from a related word: Back, to return to the first.
                 .paneHeader(back: true, bare: true, onBack: close, backless: close != nil) {
-                    if !locked { WordActions(word: word) }
+                    WordActions(word: word)
                 }
                 .background {
                     if let close {
@@ -116,7 +113,7 @@ struct WordDetail: View {
             // A sound book's entry leads with the few seconds of animal the sound came
             // with: the posture behind a bark, the stretch before a trill. Silent and
             // looping — the `sound` recording is still the entry, played on demand.
-            if !hero, let clip = word.clip, !locked {
+            if !hero, let clip = word.clip {
                 ClipLoop(clip: clip, playing: visible)
                     .frame(maxWidth: isPhone ? .infinity : 480)
                     .frame(height: isPhone ? (card ? 200 : 260) : 320)
@@ -124,7 +121,7 @@ struct WordDetail: View {
                     .padding(.bottom, 26)
             // A picture book's entry leads with its photo. Fit, never fill:
             // a crop would behead the giraffe and lose the lighthouse's lamp.
-            } else if !hero, let photo = word.image.flatMap(Self.photo), !locked {
+            } else if !hero, let photo = word.image.flatMap(Self.photo) {
                 photo
                     .resizable()
                     .scaledToFit()
@@ -156,7 +153,7 @@ struct WordDetail: View {
                     .minimumScaleFactor(0.4)
                 // A sound book's entry IS the sound: the recording sits right
                 // beside its name. Pronounce, up in the header, still says the word.
-                if let sound = word.sound, !locked {
+                if let sound = word.sound {
                     Button {
                         speaker.stopSpeaking(at: .immediate)
                         clip?.stop()   // a second click restarts, never layers
@@ -184,54 +181,48 @@ struct WordDetail: View {
                     .foregroundStyle(t.muted)
             }
 
-            if locked {
-                // A locked shelf's word: the headword is the teaser, the rest is Premium's.
-                PremiumBar(book: .named(shelfID))
-                    .padding(.top, 26)
-            } else {
-                if showHindi, !word.hindi.isEmpty {
-                    if hero {
-                        // A peer of the definition, not a footnote under a rule.
-                        Text(word.hindi)
-                            .font(.system(size: isPhone ? 17 : 19))
-                            .foregroundStyle(t.ink.opacity(0.92))
-                            .lineLimit(card ? 2 : nil)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 18)
-                    } else {
-                        Text(word.hindi)
-                            .font(.system(size: isPhone ? 20 : 25))
-                            .foregroundStyle(t.ink.opacity(0.5))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.leading, 18)
-                            .overlay(alignment: .leading) {
-                                Rectangle().fill(t.rule).frame(width: 2)
-                            }
-                            .padding(.top, 26)
-                    }
+            if showHindi, !word.hindi.isEmpty {
+                if hero {
+                    // A peer of the definition, not a footnote under a rule.
+                    Text(word.hindi)
+                        .font(.system(size: isPhone ? 17 : 19))
+                        .foregroundStyle(t.ink.opacity(0.92))
+                        .lineLimit(card ? 2 : nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 18)
+                } else {
+                    Text(word.hindi)
+                        .font(.system(size: isPhone ? 20 : 25))
+                        .foregroundStyle(t.ink.opacity(0.5))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 18)
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(t.rule).frame(width: 2)
+                        }
+                        .padding(.top, 26)
                 }
+            }
 
-                Text(word.definition)
-                    .font(doodle.face(hero ? (isPhone ? 17 : 18) : (isPhone ? 19 : 22)))
-                    .foregroundStyle(t.definition)
-                    // Six, not three: a feed page that clips the meaning of the word it is
-                    // showing has no business being a full screen. Paid for below — the entry
-                    // starts higher over the hero and "Used as" sits tighter.
-                    .lineLimit(card ? 6 : nil)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, hero ? 12 : 26)
+            Text(word.definition)
+                .font(doodle.face(hero ? (isPhone ? 17 : 18) : (isPhone ? 19 : 22)))
+                .foregroundStyle(t.definition)
+                // Six, not three: a feed page that clips the meaning of the word it is
+                // showing has no business being a full screen. Paid for below — the entry
+                // starts higher over the hero and "Used as" sits tighter.
+                .lineLimit(card ? 6 : nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, hero ? 12 : 26)
 
-                if showExample { footer(t) }
+            if showExample { footer(t) }
 
-                if hero { heroActions(t) }
+            if hero { heroActions(t) }
 
-                // No fade on the box: inserted with one while the launch build
-                // ran, it stuck at zero opacity — the box missing until the word
-                // changed. A pop is the price.
-                if !card {
-                    relatedBox(related, t)
-                        .id("vein")
-                }
+            // No fade on the box: inserted with one while the launch build
+            // ran, it stuck at zero opacity — the box missing until the word
+            // changed. A pop is the price.
+            if !card {
+                relatedBox(related, t)
+                    .id("vein")
             }
         }
         .frame(maxWidth: 720, alignment: .leading)
@@ -244,7 +235,7 @@ struct WordDetail: View {
         .padding(.top, hero ? Self.heroHeight - (isPhone ? (card ? 196 : 148) : 154) : 0)
         .background(alignment: .top) {
             if hero {
-                HomeHero(word: word, book: .named(shelfID), locked: locked, visible: visible, t: t)
+                HomeHero(word: word, book: .named(shelfID), visible: visible, t: t)
                     .frame(height: Self.heroHeight)
                     // The picture lags the word as the feed pages, so it reads as ground
                     // BEHIND the entry rather than glued to it. A quarter of the travel: the
@@ -319,15 +310,12 @@ struct WordDetail: View {
             // Home's picture starts at the window's top edge, under the clear header.
             .ignoresSafeArea(.container, edges: hero ? .top : [])
             // Re-fires on dictionary change and on every pop back; load is idempotent.
-            // Keyed on the lock too, so buying while you look loads the neighbours then.
-            .task(id: locked ? nil : shelfID) { if !locked { store.load(shelfID) } }
+            .task(id: shelfID) { store.load(shelfID) }
             // Every full-view route ends at THIS view — today's word, a peek, a search
             // result, a related word — so one call here marks them all learned rather
             // than each caller having to remember. `initial: true` catches the first
             // render; the term catches HomeView swapping the word underneath us.
             .onChange(of: word.term, initial: true) {
-                // A teaser isn't a word read.
-                guard !locked else { return }
                 LearnedWords.record(word, in: learnedIn)
             }
             // Opening the box is asking to read it: bring its bottom into view,
@@ -497,9 +485,6 @@ struct WordDetail: View {
     /// English is selected draws its neighbours from Medicine.
     private var shelfID: String { shelf ?? dictionaryID }
 
-    /// A word from a shelf Premium hasn't opened — reached from search, or a Learned row.
-    private var locked: Bool { Features.premium && !premium.allows(shelfID) }
-
     /// A bundled photo, `OneWord/Pictures/<name>.jpg`. `named:` caches the decode, so
     /// a cover-flow swipe re-rendering three pages a frame doesn't decode them again.
     fileprivate static func photo(_ name: String) -> Image? {
@@ -598,7 +583,6 @@ struct WordActions: View {
 private struct HomeHero: View {
     let word: Word
     let book: Wordbook
-    let locked: Bool
     let visible: Bool
     let t: Theme
 
@@ -623,10 +607,9 @@ private struct HomeHero: View {
 
     @ViewBuilder
     private var art: some View {
-        // A locked word keeps its media for Premium, as the entry keeps its meaning.
-        if !locked, let clip = word.clip {
+        if let clip = word.clip {
             ClipLoop(clip: clip, playing: visible).background(book.coverColor)
-        } else if !locked, let photo = word.image.flatMap(WordDetail.photo) {
+        } else if let photo = word.image.flatMap(WordDetail.photo) {
             photo.resizable().scaledToFill()
         } else if book == .everydayEnglish {
             LinearGradient(colors: [t.glow == .clear ? t.ink.opacity(0.05) : t.glow, t.background.opacity(0)],

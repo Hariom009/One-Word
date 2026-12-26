@@ -68,7 +68,6 @@ private struct SyncToast: ViewModifier {
             // readable over whatever text it lands on.
             .background(t.surface, in: shape)
             .background(t.background, in: shape)
-            .overlay(shape.strokeBorder(t.ink.opacity(0.1)))
             .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
             // A phone's tab bar is drawn over this edge, not inset from it.
             .padding(.bottom, isPhone ? 64 : 18)

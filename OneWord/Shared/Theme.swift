@@ -88,14 +88,11 @@ struct Theme {
 
 extension EnvironmentValues {
     /// Whether this pane takes Midnight's band. Home and the full-screen surfaces
-    /// (welcome, sign-in, the plans) keep it; the lists, the word, Profile and
+    /// (welcome, sign-in) keep it; the lists, the word, Profile and
     /// Settings paint flat and say so with `.environment(\.paneGlow, false)` at the
     /// end of their chain — outside `paneHeader`, so the header's copy of the ground
     /// goes flat with the pane instead of leaving a band hanging over it.
     @Entry var paneGlow = true
-    /// A pane's own band, in place of the palette's — an owner's Profile wears violet on
-    /// every appearance. Nil leaves the palette's glow and `paneGlow` to decide.
-    @Entry var paneTint: Color? = nil
 }
 
 /// A pane's ground: the palette's background and, where the palette has a glow and
@@ -104,7 +101,6 @@ extension EnvironmentValues {
 struct PaneGround: View {
     let t: Theme
     @Environment(\.paneGlow) private var banded
-    @Environment(\.paneTint) private var tint
 
     /// In points, never a share of the bounds. `PaneHeader` paints this same ground
     /// again in a 52pt strip over the pane, and the two only meet without a seam if
@@ -114,7 +110,7 @@ struct PaneGround: View {
     private static let bandHeight: CGFloat = 330
 
     var body: some View {
-        let glow = tint ?? (banded ? t.glow : .clear)
+        let glow = banded ? t.glow : .clear
         t.background
             .overlay(alignment: .top) {
                 if glow != .clear {

@@ -132,10 +132,6 @@ private struct CaptureHUDView: View {
         .padding(.vertical, 16)
         .frame(maxWidth: 420)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(.primary.opacity(0.10), lineWidth: 1)
-        )
         .fixedSize()
     }
 }

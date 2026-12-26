@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import WidgetKit
 import FirebaseCore
 import GoogleSignIn
 #if os(iOS)
@@ -26,9 +25,6 @@ struct OneWordApp: App {
     // One session for the whole window: the sidebar chip and the Profile pane
     // read the same signed-in user rather than each owning a copy.
     @State private var auth = AuthViewModel()
-    // One store for the whole window: the shelf, search, the word page and Settings all
-    // ask it what's unlocked, and it tells the widget through the App Group.
-    @State private var premium = PremiumViewModel()
 
     /// The stored string, parsed once.
     private var look: Appearance { .stored(appearance) }
@@ -48,7 +44,7 @@ struct OneWordApp: App {
         #endif
         if Features.accounts { Self.configureFirebase() }
         // A pick on a shelf this release hides (Shelves.json) goes back to Everyday English,
-        // offset and pin with it, the way losing Premium walks a locked pick home.
+        // offset and pin with it.
         let picked = AppGroup.dictionaryID
         if picked != SavedWords.resource, Shelves.resolve(picked) != picked {
             AppGroup.defaults.set(Shelves.fallback, forKey: AppGroup.dictionaryKey)
@@ -85,16 +81,10 @@ struct OneWordApp: App {
             RootView()
                 .environment(relatedWords)
                 .environment(auth)
-                .environment(premium)
                 // The appearance rides the same value: it can change the face as well as
                 // the palette, and `face()` is the one place the face is decided.
                 .environment(\.doodle, DoodleTheme(appearance: look))
                 .preferredColorScheme(look.colorScheme)
-                // Premium belongs to the App Store's Apple ID, not a sign-in: no one to wait for.
-                // Does nothing while Features.premium is off.
-                .task { await premium.load() }
-                // The widget reads the unlock from the App Group; tell it to look again.
-                .onChange(of: premium.isUnlocked) { WidgetCenter.shared.reloadAllTimelines() }
         }
         #if os(macOS)
         .defaultSize(width: 1000, height: 680)
@@ -102,42 +92,5 @@ struct OneWordApp: App {
         // and RootView switches the window's toolbar off.
         .windowStyle(.hiddenTitleBar)
         #endif
-
-        #if os(macOS)
-        // The Mac's paywall is its own window, opened only by Profile's Buy pill.
-        Window("Premium", id: PaywallView.windowID) {
-            PaywallView()
-                .modifier(ClosesWhenPremiumIsOff())
-                .environment(premium)
-                // A scene of its own, so the look is handed in again: the same palette and
-                // scheme as the main window, not the light default.
-                .environment(\.doodle, DoodleTheme(appearance: look))
-                .preferredColorScheme(look.colorScheme)
-                // A window restored on its own at launch has no RootView to load the prices.
-                .task { if premium.product == nil { await premium.load() } }
-        }
-        .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentSize)
-        .commandsRemoved()   // no Window-menu entry: the pill is the way in
-        // ponytail: a Premium window left open can come back at launch. restorationBehavior(.disabled)
-        // is macOS 15+, and SceneBuilder has no buildEither, so an `if #available` would drop the
-        // window on macOS 14. Add it when the floor reaches macOS 15.
-        #endif
     }
 }
-
-#if os(macOS)
-/// Nothing opens the Premium window while Features.premium is off, but macOS can restore one
-/// an older build left open: it shows nothing and closes itself.
-private struct ClosesWhenPremiumIsOff: ViewModifier {
-    @Environment(\.dismissWindow) private var dismissWindow
-
-    func body(content: Content) -> some View {
-        if Features.premium {
-            content
-        } else {
-            Color.clear.onAppear { dismissWindow(id: PaywallView.windowID) }
-        }
-    }
-}
-#endif

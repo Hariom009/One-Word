@@ -32,8 +32,6 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var scheme
     /// The picked appearance, as the app root resolved it.
     @Environment(\.doodle) private var doodle
-    /// Premium's section, and the fluency goal, which only the German shelf feeds.
-    @Environment(PremiumViewModel.self) private var premium
 
     /// The written-complaint half of Feedback. Owned here so an unsent draft
     /// survives closing the sheet — it does not survive leaving the pane, which
@@ -47,22 +45,6 @@ struct SettingsView: View {
         let t = Theme.of(scheme, doodle)
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
-                // First, because it's the one thing here that isn't a preference. The bar
-                // carries Restore Purchase, which App Review needs reachable.
-                if Features.premium { section("Premium", t) {
-                    if premium.isUnlocked {
-                        card(t) {
-                            row("All dictionaries unlocked", "Every shelf is yours, for good.", t) {
-                                Image(systemName: "checkmark.seal")
-                                    .font(.system(size: 14))
-                                    .foregroundStyle(t.muted)
-                            }
-                        }
-                    } else {
-                        PremiumBar()
-                    }
-                } }
-
                 section("Appearance", t,
                         note: "The app only \u{2014} the widget follows the system's own light or dark.") {
                     // A grid, not a row: a further tile — or a narrow window — wraps
@@ -138,9 +120,9 @@ struct SettingsView: View {
                     }
                 } }
 
-                // Only the German shelf counts toward the goal, so it waits for German to
-                // unlock. The switch keeps its value, and comes back as you left it.
-                if premium.allows(Wordbook.german.id) {
+                // Only the German shelf counts toward the goal, so it waits for that shelf
+                // to show. The switch keeps its value, and comes back as you left it.
+                if Shelves.isVisible(Wordbook.german.id) {
                     section("Progress", t) {
                         card(t) {
                             row("Fluency goal",
@@ -272,7 +254,6 @@ struct SettingsView: View {
     private func card<C: View>(_ t: Theme, @ViewBuilder content: () -> C) -> some View {
         VStack(spacing: 0) { content() }
             .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(10)))
-            .overlay(RoundedRectangle(cornerRadius: t.radius(10)).strokeBorder(t.hairline))
     }
 
     /// Inset so the rule reads as a row separator, not a card divider.
@@ -363,7 +344,6 @@ private struct AppearanceTile: View {
             preview
                 .frame(height: 58)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radius(7)))
-                .overlay(RoundedRectangle(cornerRadius: theme.radius(7)).strokeBorder(theme.hairline))
             HStack(spacing: 5) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
                     .font(.system(size: 11))
@@ -375,8 +355,6 @@ private struct AppearanceTile: View {
         .padding(7)
         .background(selected ? theme.ink.opacity(0.06) : .clear,
                     in: RoundedRectangle(cornerRadius: theme.radius(11)))
-        .overlay(RoundedRectangle(cornerRadius: theme.radius(11))
-            .strokeBorder(selected ? theme.ink.opacity(0.3) : .clear))
         .contentShape(Rectangle())
     }
 
@@ -417,5 +395,4 @@ private struct AppearanceTile: View {
 
 #Preview {
     NavigationStack { SettingsView() }
-        .environment(PremiumViewModel())
 }

@@ -143,7 +143,7 @@ Which skill lands where:
   [resolved plan](02_Plan/Resolved/SENTENCE_PRACTICE_PLAN_RESOLVED.md)
   *(plan and audit were worked through in session and never filed — the resolved plan
   carries the audit findings in §1 and stands alone)*
-- **Premium** — shipped (Steps 1–6 + 8). Build and all gates green; free tier smoke-tested
+- **Premium** — **removed from main 2026-12-27**, code and all; kept here as the record. Was shipped (Steps 1–6 + 8). Build and all gates green; free tier smoke-tested
   live. Purchase, refund, Ask to Buy and restore still need an Xcode Run with
   `StoreKit/OneWord.storekit`; App Store Connect setup and the sign-in plan gate release.
   [plan](02_Plan/PREMIUM_PLAN.md) ·
@@ -224,7 +224,7 @@ Which skill lands where:
   *(every audit finding resolved — **build from the resolved plan, it stands alone**. Operator
   calls: WebP covers, the in-app privacy link lands in this PR, "$9.99, once" with a US note.
   The audit's blocker was the privacy draft missing the Google profile-photo fetch.)*
-- **Paywall** — built on `release/1.1.0`, not committed. Both builds and all seven gates green; the
+- **Paywall** — **removed from main 2026-12-27**, code and all; kept here as the record. Was built on `release/1.1.0`, not committed. Both builds and all seven gates green; the
   by-eye and purchase checks in the resolved checklist are still open (they need an Xcode Run with
   `StoreKit/OneWord.storekit`). True perk copy, App Store Connect and a sandbox pass gate release.
   [plan](02_Plan/PAYWALL_PLAN.md) ·
@@ -265,3 +265,7 @@ Which skill lands where:
   `OneWord/Pictures/` above the headword, via the entry's `image` field. App-only: not in the
   widget, whose Follow App Settings falls back to Everyday English. Borrows the Everyday
   English art until `Dictionary_of_PictureBook` lands.)*
+- **Traction** — report, nothing decided.
+  [brainstorm](01_Brainstorm/TRACTION_BRAINSTORM.md)
+  *(where users leak today, sixteen candidate features, a top five, and one pick: a five-question
+  Daily Round, the same for everyone, with a spoiler-free result to share.)*

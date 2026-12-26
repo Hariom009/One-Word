@@ -53,7 +53,7 @@ extension View {
     @ViewBuilder
     func paneHeader<Trailing: View>(_ title: String? = nil, back: Bool = false, ribbon: Bool = false,
                                     bare: Bool = false, onBack: (() -> Void)? = nil, fade: CGFloat = 0,
-                                    titleAction: (() -> Void)? = nil, spark: Bool = false, backless: Bool = false,
+                                    titleAction: (() -> Void)? = nil, backless: Bool = false,
                                     below: AnyView? = nil, clear: Bool = false,
                                     @ViewBuilder trailing: () -> Trailing) -> some View {
         let pane = safeAreaInset(edge: .top, spacing: 0) {
@@ -62,7 +62,7 @@ extension View {
             // `fade` follows the finger (0 at the top, 1 a header's height down), so
             // there's no timed animation to fight the scroll.
             PaneHeader(title: title, back: back, ribbon: ribbon, bare: bare, onBack: onBack, titleAction: titleAction,
-                       spark: spark, backless: backless, below: below, clear: clear, trailing: trailing())
+                       backless: backless, below: below, clear: clear, trailing: trailing())
                 .blur(radius: fade * 12)
                 .opacity(1 - fade)
                 .scaleEffect(1 - fade * 0.04, anchor: .top)
@@ -110,7 +110,7 @@ struct PaneHeader<Trailing: View>: View {
     /// Passed by the screens that are only ever pushed. Not `\.isPresented` on the
     /// Mac: that reads true on a pane's own root inside the split view, so every pane
     /// grew a Back. A phone's tab roots read false, so there it decides on its own —
-    /// Settings, Dictionaries and Premium are panes on the Mac but pushes on a phone.
+    /// Settings and Dictionaries are panes on the Mac but pushes on a phone.
     let back: Bool
     /// Bookmarks on a phone: the ribbon leads the title instead of a count trailing it.
     var ribbon = false
@@ -122,8 +122,6 @@ struct PaneHeader<Trailing: View>: View {
     var onBack: (() -> Void)?
     /// Phone only: makes the title a button — Home's day picker.
     var titleAction: (() -> Void)?
-    /// Phone only: a sky spark after the title — Home's one sign that Premium is owned.
-    var spark = false
     /// A sheet's root strip: no Back at all, even where a presented phone would add one.
     var backless = false
     /// Phone: a row under the strip — Search's field, which no longer fits beside the title.
@@ -211,12 +209,6 @@ struct PaneHeader<Trailing: View>: View {
                 // page. A cross-fade rather than a cut, short enough not to trail the scroll.
                 .contentTransition(.opacity)
                 .animation(.easeInOut(duration: 0.18), value: title)
-            if spark {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.skyMark(scheme))
-                    .accessibilityLabel("Premium")
-            }
         }
         return Group {
             if let titleAction {

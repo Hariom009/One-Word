@@ -44,7 +44,6 @@ struct WelcomeView: View {
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
                     .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(16)))
-                    .overlay(RoundedRectangle(cornerRadius: t.radius(16)).strokeBorder(t.hairline))
                     .focused($focused)
                     .onSubmit(start)
                 Button(action: start) {

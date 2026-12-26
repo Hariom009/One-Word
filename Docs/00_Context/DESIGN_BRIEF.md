@@ -48,6 +48,9 @@ Two, picked in Settings. The app only — the widget always follows the device's
 | **System** | the editorial page — white paper, black ink, greys between; serif; hairline rules — inverted at night, following the device's light or dark | the plain look |
 | **Midnight** | near-black (`#0F0F0F`) under a band of deep blue across the top edge; translucent "frosted" tiles; geometric sans, tight; corners ×2.2 so controls turn into pills; a light-blue accent | the modern look — depth from *light* |
 
+No outlines: cards, chips, fields and faces are set apart by their fill, never by a stroke around them.
+The only rings left mean something: the picked face, today in the calendar, the word at a bubble field's centre.
+
 A further appearance should earn its slot by taking a position the others don't — rather than
 by being a recolour of one of them.
 

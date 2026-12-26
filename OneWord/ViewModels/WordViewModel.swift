@@ -24,6 +24,10 @@ final class WordViewModel {
     private(set) var isPeeking = false
     /// Pulls since the day's word last showed — Home's "Flip 3". Zero on the day's word.
     private(set) var flips = 0
+    /// The phone feed's pages: the day's word, then a fresh word per swipe with no end.
+    /// Append-only, so scrolling back up shows the words you passed, in order. Rebuilt by
+    /// every path that ends a peek.
+    private(set) var deck: [Word] = []
 
     private var provider: WordProvider
 
@@ -33,7 +37,8 @@ final class WordViewModel {
         self.wordbook = wordbook
         self.provider = provider
         self.word = word
-        self.upcoming = Self.draw(provider, besides: word)
+        self.upcoming = Self.draw(provider, besides: [word])
+        resetDeck()
     }
 
     /// Switch dictionaries and show that dictionary's own word of the day (offset reset).
@@ -43,7 +48,7 @@ final class WordViewModel {
         self.provider = WordProvider(resource: wordbook.id)
         WordSelectionStore.reset()
         refresh(for: date)
-        upcoming = Self.draw(provider, besides: word)
+        upcoming = Self.draw(provider, besides: [word])
     }
 
     /// Show the day's word for `date`. Every "back to the real word" path goes
@@ -55,7 +60,8 @@ final class WordViewModel {
         flips = 0
         word = provider.word(for: date, offset: WordSelectionStore.offset, pinned: SavedWords.pinned)
         // Kept through a plain app-active refresh, so the card peeking in doesn't change under you.
-        if peeked || upcoming.term == word.term { upcoming = Self.draw(provider, besides: word) }
+        if peeked || upcoming.term == word.term { upcoming = Self.draw(provider, besides: [word]) }
+        resetDeck()
     }
 
     /// History: a past day's word from ANY book, without touching anything shared.
@@ -68,7 +74,8 @@ final class WordViewModel {
             self.provider = WordProvider(resource: wordbook.id)
         }
         word = provider.word(for: date)
-        upcoming = Self.draw(provider, besides: word)
+        upcoming = Self.draw(provider, besides: [word])
+        resetDeck()
     }
 
     /// Home's double tap. Only ever adds: taking a word back out stays with the
@@ -84,44 +91,43 @@ final class WordViewModel {
     /// persisted and not shared: the next refresh ends it, and the widget never sees it.
     func shuffle() {
         word = upcoming
-        upcoming = Self.draw(provider, besides: word)
+        upcoming = Self.draw(provider, besides: [word])
         flips += 1
         isPeeking = true
     }
 
-    /// The word on feed page `page`: 0 is today, 1 yesterday, and so on back to the
-    /// day you joined. Page 0 alone reads the shared refresh offset and a fresh
-    /// capture's pin — both belong to TODAY — so a past page is that day's own word,
-    /// exactly as History shows it.
-    ///
-    /// Pure, and deterministic for a given date: there is no deck to keep, nothing to
-    /// lose when the app is backgrounded, and no way to draw a word twice or to spoil
-    /// a day that hasn't come.
-    func pageWord(_ page: Int, from today: Date = Date()) -> Word {
-        guard page > 0 else {
-            return provider.word(for: today, offset: WordSelectionStore.offset, pinned: SavedWords.pinned)
-        }
-        let date = Calendar.current.date(byAdding: .day, value: -page, to: today) ?? today
-        return provider.word(for: date)
-    }
-
-    /// The feed settled on `page`. Moves `word` with it — the header's buttons and
-    /// the double tap both read `word`.
+    /// The feed settled on `page`. Moves `word` with it — the header's buttons and the
+    /// double tap both read `word` — and draws the pages behind it, so the next word is
+    /// already there when the drag that brings it in starts.
     func land(on page: Int) {
-        word = pageWord(page)
+        guard deck.indices.contains(page) else { return }
+        word = deck[page]
         flips = page
         isPeeking = page > 0
+        extendDeck()
     }
 
-    /// A random word from the book other than the one showing. Random, not the next
-    /// step of the day's order: that order IS the coming days, so walking it would
-    /// spoil tomorrow's word, and the day after's, swipe by swipe.
-    private static func draw(_ provider: WordProvider, besides shown: Word) -> Word {
+    private func resetDeck() {
+        deck = [word]
+        extendDeck()
+    }
+
+    /// Two pages of lookahead. A one-word book (a small Bookmarks) stays one page.
+    private func extendDeck() {
+        guard provider.allWords.count > 1 else { return }
+        while deck.count < flips + 3 { deck.append(Self.draw(provider, besides: deck)) }
+    }
+
+    /// A random word from the book that isn't among those `shown`, until the whole book has
+    /// been: then only the word just shown is ruled out. Random, not the next step of the
+    /// day's order: that order IS the coming days, so walking it would spoil tomorrow's word.
+    private static func draw(_ provider: WordProvider, besides shown: [Word]) -> Word {
         let pool = provider.allWords
-        let fresh = { (w: Word) in w.term != shown.term }
-        // ponytail: a few rolls before a scan, so a 12k book never walks itself per swipe.
-        // A one-word book (a small Bookmarks) runs out and repeats the word it shows.
-        for _ in 0..<8 { if let w = pool.randomElement(), fresh(w) { return w } }
-        return pool.first(where: fresh) ?? pool[0]
+        let seen = Set(shown.map(\.term))
+        // ponytail: a few rolls before a scan, so a big book never walks itself per swipe.
+        for _ in 0..<8 { if let w = pool.randomElement(), !seen.contains(w.term) { return w } }
+        return pool.filter { !seen.contains($0.term) }.randomElement()
+            ?? pool.filter { $0.term != shown.last?.term }.randomElement()
+            ?? pool[0]
     }
 }

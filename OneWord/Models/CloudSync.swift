@@ -5,7 +5,7 @@
 //  Bookmarks and learned words follow the reader between Mac and iPhone through
 //  iCloud key-value storage — the device's iCloud account is the identity, so
 //  there is nothing to sign in to. The App Group stays the source of truth (the
-//  widget reads it); iCloud is a mirror, the way Premium mirrors StoreKit.
+//  widget reads it); iCloud is a mirror.
 //
 //  One move for every trigger — launch, a change here, a change from iCloud:
 //  merge both sides, write whichever side differs from the result. A write that

@@ -24,7 +24,7 @@ import SwiftUI
 enum Glyph {
     case home, history, practice, bookmarks, dictionaries
     case search, settings, profile, feedback
-    case learned, selected, bookmarked, premium
+    case learned, selected, bookmarked
 
     /// The SF Symbol.
     var symbol: String {
@@ -41,7 +41,6 @@ enum Glyph {
         case .learned:      "checkmark.seal"
         case .selected:     "checkmark.circle.fill"
         case .bookmarked:   "bookmark.fill"
-        case .premium:      "lock.open"
         }
     }
 }

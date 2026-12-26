@@ -86,7 +86,6 @@ struct EditProfileView: View {
         VStack(spacing: 12) {
             AvatarFace(avatar: Avatar(stored: draftAvatar), url: auth.photoURL,
                        photo: draftPhoto, size: 96, muted: t.muted)
-                .overlay(Circle().strokeBorder(t.hairline))
             HStack(spacing: 18) {
                 Button(draftPhoto == nil ? "Choose Photo" : "Change Photo") { choosingPhoto = true }
                     .foregroundStyle(t.accent)

@@ -16,10 +16,9 @@
 import SwiftUI
 
 /// The window's sections. Search and Settings sit outside the list (pinned to the
-/// top and bottom of the sidebar); the rest are list rows. Premium is reached from
-/// the plan tag in the sidebar's corner, so it has no row either.
+/// top and bottom of the sidebar); the rest are list rows.
 enum Pane: Hashable, Identifiable {
-    case home, history, practice, bookmarks, profile, search, dictionaries, settings, premium
+    case home, history, practice, bookmarks, profile, search, dictionaries, settings
 
     var id: Self { self }
 
@@ -27,7 +26,7 @@ enum Pane: Hashable, Identifiable {
     /// launches straight into that pane. Nil for anything but a pane title.
     static var launchPane: Pane? {
         guard let name = ProcessInfo.processInfo.environment["ONEWORD_PANE"] else { return nil }
-        return [Pane.home, .history, .practice, .bookmarks, .profile, .search, .dictionaries, .settings, .premium]
+        return [Pane.home, .history, .practice, .bookmarks, .profile, .search, .dictionaries, .settings]
             .first { $0.title.lowercased() == name.lowercased() }
     }
 
@@ -41,14 +40,13 @@ enum Pane: Hashable, Identifiable {
         case .search: "Search"
         case .dictionaries: "Dictionaries"
         case .settings: "Settings"
-        case .premium: "Premium"
         }
     }
 
-    /// Midnight's band. Today's word and the plans are the two panes painted with
-    /// it; the lists, the archive, Practice, Profile and Settings are flat. Only
-    /// the sidebar asks — a pane sets its own with `\.paneGlow`.
-    var takesBand: Bool { self == .home || self == .premium }
+    /// Midnight's band. Today's word is the one pane painted with it; the lists, the
+    /// archive, Practice, Profile and Settings are flat. Only the sidebar asks — a
+    /// pane sets its own with `\.paneGlow`.
+    var takesBand: Bool { self == .home }
 
     /// What the pane's icon MEANS. The theme picks the drawing — an SF Symbol or
     /// a doodle — so this table names neither.
@@ -62,7 +60,6 @@ enum Pane: Hashable, Identifiable {
         case .search: .search
         case .dictionaries: .dictionaries
         case .settings: .settings
-        case .premium: .premium
         }
     }
 }
@@ -92,8 +89,6 @@ struct RootView: View {
     @State private var splashing = true
     @Environment(\.colorScheme) private var scheme
     @Environment(AuthViewModel.self) private var auth
-    /// For the plan tag in the corner.
-    @Environment(PremiumViewModel.self) private var premium
     /// Midnight rides in with the doodle switches, so every palette read in the
     /// shell goes through it.
     @Environment(\.doodle) private var doodle
@@ -137,25 +132,22 @@ struct RootView: View {
     }
 
     /// The phone's sections, in tab order. Every other pane pushes onto the tab
-    /// that asked for it: Bookmarks and Settings from Profile's rows, Premium from
-    /// its plan cards. The third tab is what you paid for: Practice once Premium is
-    /// owned (and the setting leaves it on), Dictionaries until then — Home's chip
-    /// reaches the shelf either way. Search goes last: on iOS 26 it detaches into
-    /// its own button at the trailing edge, as in Music.
+    /// that asked for it: Bookmarks and Settings from Profile's rows. The third tab
+    /// is Practice where the build ships it and the setting leaves it on, Dictionaries
+    /// otherwise — Home's chip reaches the shelf either way. Search goes last: on
+    /// iOS 26 it detaches into its own button at the trailing edge, as in Music.
     private var tabOrder: [Pane] {
         [.home] + (Features.history ? [.history] : [])
-            + [Features.practice && premium.isUnlocked && practiceEnabled ? .practice : .dictionaries, .profile, .search]
+            + [Features.practice && practiceEnabled ? .practice : .dictionaries, .profile, .search]
     }
     /// One path per tab, so Settings pushed from Profile doesn't also sit on Home.
     @State private var paths: [Pane: [Pane]] = [:]
 
     private var tabs: some View {
         let t = Theme.of(scheme, doodle)
-        // What the panes write to. A tab selects; anything else pushes on the
-        // current tab, with the same Practice gate the sidebar applies.
+        // What the panes write to. A tab selects; anything else pushes on the current tab.
         let route = Binding<Pane> { pane } set: { picked in
-            let target = picked == .practice && !premium.isUnlocked ? .premium : picked
-            if tabOrder.contains(target) { pane = target } else { paths[pane, default: []].append(target) }
+            if tabOrder.contains(picked) { pane = picked } else { paths[pane, default: []].append(picked) }
         }
         return Group {
             if #available(iOS 18, macOS 15, *) {
@@ -177,7 +169,7 @@ struct RootView: View {
             }
         }
         .tint(doodle.appearance.paintsPalette ? t.accent : nil)
-        // The third tab can swap under you (a purchase, the Practice switch): a
+        // The third tab can swap under you (the Practice switch): a
         // selection no tab carries shows an empty window, so land on Home instead.
         .onChange(of: tabOrder) { if !tabOrder.contains(pane) { pane = .home } }
     }
@@ -226,25 +218,22 @@ struct RootView: View {
         switch pane {
         case .home:         HomeView(pane: route)
         case .history:      HistoryView()
-        // The gate itself, so a launch pane or a lapsed purchase can't land on it either.
-        case .practice:     if premium.isUnlocked { SentenceView() } else { PremiumView() }
+        case .practice:     SentenceView()
         case .bookmarks:    WordListView(wordbook: .saved)
         case .profile:      ProfileView(pane: route)
         case .search:       WordListView()
         case .dictionaries: DictionaryPicker()
         case .settings:     SettingsView()
-        case .premium:      PremiumView()
         }
     }
 
     private var sidebar: some View {
         let t = Theme.of(scheme, doodle)
-        // A locked Practice row still takes the click — it goes to the plans instead.
         // Optional: iOS has no non-optional List selection, and nil (a click on the
         // sidebar's empty space) leaves the current pane where it is.
         let selection = Binding<Pane?> { pane } set: {
             guard let picked = $0 else { return }
-            pane = picked == .practice && !premium.isUnlocked ? .premium : picked
+            pane = picked
         }
         return List(selection: selection) {
             ForEach([Pane.home, .history, .practice, .bookmarks]
@@ -266,7 +255,6 @@ struct RootView: View {
                 if Features.feedback && !calloutSeen { suggestionCard }
                 HStack(spacing: 0) {
                     accountChip
-                    if Features.premium { planTag }
                     if Features.feedback { feedbackButton } else { settingsButton }
                 }
             }
@@ -280,9 +268,6 @@ struct RootView: View {
         .background {
             if doodle.appearance.paintsPalette {
                 PaneGround(t: t).environment(\.paneGlow, pane.takesBand)
-                    // An owner's Profile has a band of its own; meet that one too.
-                    .environment(\.paneTint, pane == .profile
-                                 ? ProfileView.ownerBand(scheme, owned: premium.isUnlocked) : nil)
             }
         }
         .sheet(isPresented: $writing) { FeedbackView(theme: t, model: feedback) }
@@ -300,26 +285,13 @@ struct RootView: View {
     /// A sidebar row. `Label`'s systemImage form can only take an SF Symbol, so
     /// the icon is built by hand and the theme decides what goes in it.
     private func row(_ item: Pane) -> some View {
-        let locked = item == .practice && !premium.isUnlocked
-        return Label {
-            HStack(spacing: 6) {
-                Text(item.title)
-                if locked {
-                    Spacer(minLength: 0)
-                    // The shelf's lock: same glyph, size and ink as a locked book's.
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 9))
-                        .foregroundStyle(Theme.of(scheme, doodle).muted)
-                        .accessibilityHidden(true)
-                }
-            }
+        Label {
+            Text(item.title)
         } icon: {
             // The selected row's symbol fills in, the way a tab bar's does. A doodle
             // is an asset, not a symbol, so the variant leaves it alone.
             GlyphIcon(item.glyph).symbolVariant(pane == item ? .fill : .none)
         }
-        .accessibilityValue(locked ? "Premium" : "")
-        .accessibilityHint(locked ? "Shows how to unlock" : "")
     }
 
     /// A launcher, not a field — the real search box lives in the Search pane, so
@@ -370,22 +342,6 @@ struct RootView: View {
         .help("Show your profile")
         .padding(.leading, 12)
         .padding(.vertical, 13)
-    }
-
-    /// Which plan you're on, beside who you are — and the way to see what Premium
-    /// holds. Its own button, so the name still goes to Profile.
-    private var planTag: some View {
-        let owned = premium.isUnlocked
-        return Button { pane = .premium } label: {
-            PlanTag(text: owned ? "Premium" : "Free", premium: owned)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(owned ? "Premium — every dictionary is yours" : "Free plan — see what Premium adds")
-        .accessibilityLabel(owned ? "Premium plan" : "Free plan")
-        .accessibilityHint("Shows the plans")
-        .padding(.trailing, 4)
     }
 
     private func write() {
@@ -462,7 +418,6 @@ struct RootView: View {
         }
         .padding(12)
         .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(8)))
-        .overlay(RoundedRectangle(cornerRadius: t.radius(8)).strokeBorder(t.ink.opacity(0.1)))
         .padding(.horizontal, 10)
         .padding(.top, 8)
         .transition(.opacity)
@@ -473,5 +428,4 @@ struct RootView: View {
     RootView()
         .environment(RelatedWordsStore())
         .environment(AuthViewModel())
-        .environment(PremiumViewModel())
 }

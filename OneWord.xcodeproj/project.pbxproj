@@ -18,7 +18,6 @@
 		5E1F0A11C0FFEE0000000002 /* Shelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1F0A11C0FFEE0000000001 /* Shelves.swift */; };
 		5E1F0A11C0FFEE0000000004 /* Shelves.json in Resources */ = {isa = PBXBuildFile; fileRef = 5E1F0A11C0FFEE0000000003 /* Shelves.json */; };
 		88971BAE2A7B087FC0689195 /* german.json in Resources */ = {isa = PBXBuildFile; fileRef = 081C7561D3D5DCF0D2323A5A /* german.json */; };
-		8F79308649D2CE63237474B3 /* Premium.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B9A32BBBA58C279F7F24E1 /* Premium.swift */; };
 		92E2AB170B5A8261678553DE /* WordProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24FFB551199DA0B818E57D55 /* WordProvider.swift */; };
 		A546D10CC8A6C1B69CEC2FEF /* philosophy.json in Resources */ = {isa = PBXBuildFile; fileRef = 1B567267BBFDED8FB15FC6DF /* philosophy.json */; };
 		A687D06EAAA2104944770B53 /* WordSelectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5CF289F3457ECA946401C67 /* WordSelectionStore.swift */; };
@@ -89,7 +88,6 @@
 		BFCC5B563011545500C0FE1F /* One Word.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "One Word.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5CF289F3457ECA946401C67 /* WordSelectionStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WordSelectionStore.swift; path = OneWord/Shared/WordSelectionStore.swift; sourceTree = "<group>"; };
 		D9090519E3AF740D8B3721FE /* Word.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Word.swift; path = OneWord/Shared/Word.swift; sourceTree = "<group>"; };
-		F1B9A32BBBA58C279F7F24E1 /* Premium.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Premium.swift; path = OneWord/Shared/Premium.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -141,7 +139,6 @@
 				24FFB551199DA0B818E57D55 /* WordProvider.swift */,
 				55C811B3A327A36356E4F0A2 /* words.json */,
 				C5CF289F3457ECA946401C67 /* WordSelectionStore.swift */,
-				F1B9A32BBBA58C279F7F24E1 /* Premium.swift */,
 				A09D9551D935D59C10E8C312 /* Theme.swift */,
 				6F21027AD3F1A04808DD5036 /* AppGroup.swift */,
 				251E69A6F52172455BF1BF41 /* emotions.json */,
@@ -320,7 +317,6 @@
 				92E2AB170B5A8261678553DE /* WordProvider.swift in Sources */,
 				EBEC398F5303F3C1079E8231 /* RefreshWordIntent.swift in Sources */,
 				A687D06EAAA2104944770B53 /* WordSelectionStore.swift in Sources */,
-				8F79308649D2CE63237474B3 /* Premium.swift in Sources */,
 				DE9579143936E10B5687ADC9 /* Theme.swift in Sources */,
 				C5AB0CCFF565F10B96E1CA8F /* AppGroup.swift in Sources */,
 				DA0761F51201AE66FDF45E1F /* SavedWords.swift in Sources */,

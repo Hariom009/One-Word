@@ -110,7 +110,6 @@ struct SignInView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(16)))
-            .overlay(RoundedRectangle(cornerRadius: t.radius(16)).strokeBorder(t.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
