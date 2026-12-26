@@ -24,7 +24,7 @@ One Word/
 | `WordRefreshShortcut.swift` | Mac-only AppKit bridge for Home's window-local double-space refresh. | AppKit glue at root. |
 | `Views/` | SwiftUI `View`s only. | **No data loading, no persistence, no JSON.** |
 | `ViewModels/` | `@Observable` classes driving those views. | `import Observation` only — **never** SwiftUI, never a view type. This is the testable seam. |
-| `Models/` | App-only data and state: `Wordbook`, `Appearance`, `LearnedWords`, `RelatedWords`, `Sentences`, `CloudSync` — and app-only data files (`sentences.json`). | No SwiftUI. Not visible to the widget. |
+| `Models/` | App-only data and state: `Wordbook`, `Appearance`, `LearnedWords`, `RelatedWords`, `Sentences`, `CloudSync`, `Rounds`, `Recall`, `Reminder`, `Level` — and app-only data files (`sentences.json`, `rounds.json`). | No SwiftUI. Not visible to the widget. |
 | `Sounds/` | Real recordings a sound book plays, `<book>-<term>.m4a` (Cats & Dogs: `pets-trill.m4a`), named by each entry's `sound` field. CC0; provenance in `Docs/06_Misc/PETS_SOUND_CANDIDATES.md`. | App-only, not visible to the widget. `check_words` fails if a `sound` has no file here. |
 | `Pictures/` | The picture book's photos, `pictures-<term>.jpg` (≤800px JPEG), named by each entry's `image` field. CC0 / public domain from Wikimedia Commons; provenance in `Docs/06_Misc/PICTURES_IMAGE_SOURCES.md`. | App-only, not visible to the widget. `check_words` fails if an `image` has no file here. |
 | `Shared/` | `Word`, `WordProvider`, `WordSelectionStore`, `SavedWords`, `Theme`, `AppGroup`, `Shelves` (with `Shelves.json`, the per-release switch for which dictionaries show), and every `<book>.json`. | **Member of BOTH targets.** Anything the widget reads must live here. |
@@ -58,14 +58,15 @@ no `OneWord/Shared/`, no Firebase, no widget.
 | `check_capture.sh` | Pinned-word precedence over the daily offset. |
 | `check_shelves.sh` | Which dictionaries show: `Shelves.json` is sound, a broken one fails closed, and the widget offers every shelf the app does. |
 | `check_sentences.sh` | Practice corpus decodes; the reel's draw excludes and stays uniform. |
-| `check_sync.sh` | iCloud sync's merge rules: earliest learned date, latest bookmark event wins, tombstones, idempotence. |
+| `check_rounds.sh` | The Daily Round: `rounds.json` is sound and in order, round numbers, missed → known → yours, the comeback word, resuming, the reminder's words, the starting level. |
+| `check_sync.sh` | iCloud sync's merge rules: earliest learned date, latest answer, furthest round, latest bookmark event wins, tombstones, idempotence. |
 | `*Check.swift` | Headless harnesses the `check_*.sh` scripts compile and run. |
 | `gen_words/` | Python word-set generation/translation. Has its own README. |
 
 Run all eight before calling work done:
 
 ```bash
-for s in check_words check_related check_learned check_capture check_sentences check_shelves check_sync check_assets; do bash tools/$s.sh; done
+for s in check_words check_related check_learned check_capture check_sentences check_shelves check_rounds check_sync check_assets; do bash tools/$s.sh; done
 ```
 
 They compile source **by explicit path** — moving a Swift file means updating the script

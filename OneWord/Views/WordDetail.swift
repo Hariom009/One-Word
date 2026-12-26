@@ -268,6 +268,17 @@ struct WordDetail: View {
             }
             .buttonStyle(.plain)
             .help("Pronounce \(word.term)")
+            // The Mac's is in the header, with the ribbon.
+            if isPhone {
+                ShareWordButton(word: word)
+                    .labelStyle(.iconOnly)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(t.accent)
+                    .frame(width: 40, height: 40)
+                    .background(t.accent.opacity(0.16), in: Circle())
+                    .contentShape(Circle())
+                    .buttonStyle(.plain)
+            }
             Spacer(minLength: 12)
             if let onFullEntry {
                 Button(action: onFullEntry) {
@@ -529,13 +540,15 @@ struct WordDetail: View {
     }
 }
 
-/// A word's own buttons — keep it, hear it — for whichever header shows the word:
+/// A word's own buttons — keep it, hear it, send it — for whichever header shows the word:
 /// its own when pushed, Home's or History's when they host it. The bookmark state
 /// lives here, beside the one button that changes it.
 struct WordActions: View {
     let word: Word
     /// Off on Home, where Hear it sits on the page under the word.
     var speaks = true
+    /// Off on a phone's Home: a third button would run into the date, so Share is on the page.
+    var shares = true
     @State private var bookmarked = false
     @State private var stretch: CGFloat = 1
 
@@ -568,6 +581,8 @@ struct WordActions: View {
                 }
                 .help("Pronounce \(word.term)")
             }
+
+            if shares { ShareWordButton(word: word) }
         }
         .onChange(of: word.term, initial: true) { bookmarked = SavedWords.contains(word) }
         // The Bookmarks pane can un-bookmark the word under us, and a Services

@@ -104,7 +104,7 @@ struct HomeView: View {
                     .accessibilityLabel("Dictionary: \(model.wordbook.shortName)")
                     .accessibilityHint("Chooses a dictionary")
                 }
-                WordActions(word: model.word, speaks: false)
+                WordActions(word: model.word, speaks: false, shares: !isPhone)
             }
             // Over the header too, so the whole screen frosts behind the ribbon.
             .overlay { ribbonDrop }

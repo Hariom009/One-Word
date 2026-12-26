@@ -5,7 +5,7 @@
 //  Word-of-the-day card, monochrome: a pure white (light) / pure black (dark)
 //  container with the system label hierarchy for everything on it — no palette,
 //  no accent. Content grows with the family:
-//    small  — headword · pos · hindi
+//    small  — headword · pos · hindi (the definition, with Hindi off)
 //    medium — + accent rule + definition (3 lines)
 //    large  — + bigger type + example under a hairline
 //  Both appearances follow the system color scheme.
@@ -49,8 +49,40 @@ struct WordWidgetView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        #if os(iOS)
+        switch family {
+        case .accessoryRectangular: lockScreen(entry.word)
+        case .accessoryInline:      Text(entry.word.term)
+        default:                    card
+        }
+        #else
+        card
+        #endif
+    }
+
+    #if os(iOS)
+    /// The Lock Screen's strip: the word and as much of its meaning as fits. The system
+    /// tints it and draws no card, so it carries no colours, ground or refresh of its own.
+    private func lockScreen(_ w: Word) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(w.term)
+                .font(.serif(17, .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .widgetAccentable()
+            Text(w.definition)
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .containerBackground(.clear, for: .widget)
+    }
+    #endif
+
+    private var card: some View {
         let w = entry.word
-        ZStack(alignment: .topTrailing) {
+        return ZStack(alignment: .topTrailing) {
             // No .id/.transition on the container: each line carries its own, so they
             // arrive in sequence rather than the whole card swapping at once.
             Group {
@@ -139,7 +171,7 @@ struct WordWidgetView: View {
         }
     }
 
-    // MARK: Small — headword · pos · hindi (no definition/rule/example)
+    // MARK: Small — headword · pos · hindi, or the definition with Hindi off
 
     private func small(_ w: Word) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -154,6 +186,16 @@ struct WordWidgetView: View {
                     .lineLimit(5)
                     .minimumScaleFactor(0.55)
                     .id("hi-\(w.term)")
+                    .transition(.line(2))
+            } else {
+                // Hindi is off for most new readers, and without it the card was a bare word.
+                Text(w.definition)
+                    .font(.system(size: 12))
+                    .lineSpacing(2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(5)
+                    .minimumScaleFactor(0.7)
+                    .id("def-\(w.term)")
                     .transition(.line(2))
             }
         }

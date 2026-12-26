@@ -123,17 +123,39 @@ Nothing is sold: there is no paywall, no purchase and no locked book. The one ga
   `WidgetDictionary.resource`. Every raw `@AppStorage("dictionaryID")` reader relies on that.
 - **Never gate `WordProvider`.** It feeds search, the shelf's entry counts and warm-up.
 
-## Sync — bookmarks and learned words over iCloud
+## The Daily Round, and what you know
 
-Bookmarks and learned words follow the reader between Mac and iPhone with no sign-in: the
+Four questions a day, the same for everyone, then one of your own. `RoundView` →
+`RoundViewModel` → `Models/Rounds.swift` (the questions and the log) and `Models/Recall.swift`
+(where you stand with each word).
+
+- **`rounds.json` is append-only.** A round is found by its number, counted in the reader's own
+  calendar days from 27 December 2026, and people share that number. Add rounds at the end;
+  never reorder or remove one. It loops when it runs out.
+- **Finished rounds are kept by number, not date,** so crossing a time zone can't replay one.
+  `RoundLog.played` only goes up: there is no streak.
+- **Met, Known, Yours.** Met is `LearnedWords` (you've seen it). `Recall` is what you've
+  answered: right once is Known, right again three or more days later is Yours, wrong is missed
+  and due again tomorrow. The fifth question asks what's due, and stays out of the shared score.
+- **The reminder** (`Models/Reminder.swift`) is up to 14 local notifications written ahead, one a
+  day, each carrying that day's word. RootView rewrites them as the app comes and goes.
+- **The starting level** (`Models/Level.swift`) is one of the dictionaries, not a setting.
+
+Checked by `tools/check_rounds.sh`.
+
+## Sync — bookmarks, learned words and answers over iCloud
+
+Bookmarks, learned words and what you've answered follow the reader between Mac and iPhone with no sign-in: the
 device's iCloud account is the identity. `Models/CloudSync.swift`, app target only.
 
 - **The App Group stays the truth; iCloud key-value storage is a mirror.** The widget never touches iCloud and needs no change.
-- **One move, `CloudSync.sync()`, for every trigger** — launch, `SavedWords.didChange` /
-  `LearnedWords.didChange`, and iCloud's `didChangeExternallyNotification`: merge both sides,
+- **One move, `CloudSync.sync()`, for every trigger** — launch, a `didChange` from any of the
+  four stores, and iCloud's `didChangeExternallyNotification`: merge both sides,
   write only the side that differs, then post `didChange` if local moved. Merge is
   idempotent, so that post re-syncs to a no-op instead of looping.
 - **Learned** is grow-only: union, earliest date per term.
+- **Answered words** (`Recalls`): per term the latest answer wins. **Rounds** (`RoundLog`): per
+  round the device that got further, then the better score.
 - **Bookmarks**: per term the latest event wins, a save or an un-save. Un-saves are
   tombstones (`SavedWords.removed`, written by `toggle`), kept locally and in the cloud
   payload — without them a delete on one device is resurrected by the other.
@@ -159,12 +181,12 @@ OneWord/                        app target
   WordCapture.swift             AppKit glue: NSServices "Save to One Word" + HUD
   WordRefreshShortcut.swift     AppKit bridge: Home's Mac double-space refresh
   Views/                        SwiftUI only. No data loading, no persistence.
-    RootView, PaneHeader, HomeView, HistoryView, WordDetail, WordListView,
+    RootView, PaneHeader, HomeView, RoundView, HistoryView, WordDetail, WordListView, WordCard,
     LearnedListView, ProfileView, SettingsView, DictionaryPicker, MonthCalendar
   ViewModels/                   @Observable. No view types. The unit-testable seam.
-    WordViewModel, WordListViewModel, ProfileViewModel
+    WordViewModel, WordListViewModel, ProfileViewModel, RoundViewModel
   Models/                       App-only model + state. No SwiftUI.
-    Wordbook, Appearance, LearnedWords, RelatedWords, CloudSync
+    Wordbook, Appearance, LearnedWords, RelatedWords, CloudSync, Rounds, Recall, Reminder, Level
   Shared/                       MEMBER OF BOTH TARGETS — app + widget
     Word, WordProvider, WordSelectionStore, SavedWords, Theme, AppGroup, Shelves, *.json
   Assets.xcassets/
