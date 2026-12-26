@@ -1,6 +1,7 @@
 #!/bin/sh
 # The check for iCloud sync's merge rules (CloudSync.swift): learned words union
-# to the earliest sighting, a bookmark's latest event wins — tombstones included,
+# to the earliest sighting, an answered word's latest answer wins, a round keeps the
+# device that got further, a bookmark's latest event wins — tombstones included,
 # so a delete on one device isn't resurrected by the other — and merging is
 # idempotent, which is what stops the didChange → sync loop. Also that un-
 # bookmarking leaves the tombstone the merge depends on.
@@ -65,6 +66,27 @@ enum Check {
         check(CloudSync.merge(learned, phone) == learned, "re-merging a side already in changes nothing")
         check(CloudSync.merge(mac, [:]) == mac, "an empty cloud leaves local as it was")
 
+        print("\nanswered words")
+        let macKnows = ["words": ["a": Recall(state: .yours, at: at(1)), "b": Recall(state: .known, at: at(9))]]
+        let phoneKnows = ["words": ["a": Recall(state: .missed, at: at(5))], "idioms": ["c": Recall(state: .known, at: at(2))]]
+        let knows = CloudSync.merge(macKnows, phoneKnows)
+        check(knows["words"]?["a"]?.state == .missed, "the latest answer wins, even over a word that was yours")
+        check(knows["words"]?["b"] == macKnows["words"]?["b"] && knows["idioms"]?["c"] == phoneKnows["idioms"]?["c"],
+              "a word on one side survives")
+        check(knows == CloudSync.merge(phoneKnows, macKnows), "order doesn't matter")
+        check(CloudSync.merge(knows, macKnows) == knows, "re-merging a side already in changes nothing")
+        let same = CloudSync.merge(["w": ["x": Recall(state: .known, at: at(1))]], ["w": ["x": Recall(state: .missed, at: at(1))]])
+        check(same["w"]?["x"]?.state == .known, "answers at the same instant settle on one state")
+
+        print("\nrounds")
+        let macRounds = [1: [true, true], 2: [true, false, true, true]]
+        let phoneRounds = [1: [false, true, true, true], 2: [true, true, true, false], 3: [true]]
+        let rounds = CloudSync.merge(macRounds, phoneRounds)
+        check(rounds[1] == phoneRounds[1], "a round finished on one device beats the same one left halfway")
+        check(rounds[3] == [true], "a round on one side survives")
+        check(rounds == CloudSync.merge(phoneRounds, macRounds), "the same round finished on both settles the same way on both")
+        check(CloudSync.merge(rounds, macRounds) == rounds, "re-merging a side already in changes nothing")
+
         print("\nbookmarks")
         let kept = Bookmarks(saved: [saved("a", 1), saved("b", 2)], removed: [:])
         let unsaved = Bookmarks(saved: [], removed: ["a": at(5)])
@@ -115,6 +137,7 @@ swiftc -O -default-isolation MainActor -o "$OUT/check" \
     "$ROOT/OneWord/Shared/Theme.swift" "$ROOT/OneWord/Models/Wordbook.swift" \
     "$ROOT/OneWord/Shared/Shelves.swift" \
     "$ROOT/OneWord/Models/LearnedWords.swift" "$ROOT/OneWord/Models/CloudSync.swift" \
+    "$ROOT/OneWord/Models/Rounds.swift" "$ROOT/OneWord/Models/Recall.swift" \
     "$OUT/Shim.swift" "$OUT/SyncCheck.swift"
 
 "$OUT/check"

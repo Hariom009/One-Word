@@ -27,7 +27,7 @@ import SwiftUI
 /// Every symbol the app draws, named for what it *means* rather than for the
 /// glyph it happens to use.
 enum Glyph {
-    case home, history, practice, bookmarks, dictionaries
+    case home, round, history, practice, bookmarks, dictionaries
     case search, settings, profile, feedback
     case learned, selected, bookmarked
 
@@ -35,6 +35,7 @@ enum Glyph {
     var symbol: String {
         switch self {
         case .home:         "house"
+        case .round:        "circle.grid.2x2"
         case .history:      "clock"
         case .practice:     "text.bubble"
         case .bookmarks:    "bookmark"
