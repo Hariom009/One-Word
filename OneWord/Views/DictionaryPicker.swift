@@ -70,11 +70,10 @@ struct DictionaryShelf: View {
         _front = State(initialValue: Self.books.contains { $0.id == id } ? id : Self.books[0].id)
     }
 
-    /// The board every book stands on: the palette's surface under a lit top edge,
+    /// The board every book stands on: the palette's surface,
     /// shadowed like the covers, so it reads on paper, night and Midnight's near-black alike.
     private func plank(_ t: Theme) -> some View {
         t.surface
-            .overlay(alignment: .top) { t.hairline.frame(height: 1) }
             .frame(height: 10)
             .clipShape(RoundedRectangle(cornerRadius: t.radius(2)))
             .shadow(color: .black.opacity(0.18), radius: 6, y: 4)

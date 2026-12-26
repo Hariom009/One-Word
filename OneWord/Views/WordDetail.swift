@@ -72,8 +72,7 @@ struct WordDetail: View {
     @AppStorage("showHindi", store: AppGroup.defaults) private var showHindi = true
     @AppStorage("showExample", store: AppGroup.defaults) private var showExample = true
 
-    /// The doodle theme's hand, for the display face. `.face()` hands back the
-    /// editorial serif untouched when the handwriting switch is off.
+    /// The picked appearance; `.face()` is its display face.
     @Environment(\.doodle) private var doodle
     var body: some View {
         if card {

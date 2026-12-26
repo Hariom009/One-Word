@@ -2,7 +2,7 @@
   "note": "Which dictionaries this build shows. true: on the shelf, in Search and on the widget. false: hidden, though still bundled. Everyday English (words) always shows, whatever it says here: a hidden pick falls back to it. Add a key when a new <id>.json ships.",
   "shelves": {
     "words": true,
-    "emotions": false,
+    "emotions": true,
     "philosophy": false,
     "startup": false,
     "idioms": true,

@@ -19,10 +19,6 @@ struct OneWordApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     #endif
     @AppStorage("appearance") private var appearance = Appearance.initial.rawValue
-    // The doodle theme's two switches, read HERE and nowhere else: a view that
-    // asked UserDefaults directly would draw the right thing once and then never
-    // hear the switch flip. Down the environment, every pane redraws together.
-    @AppStorage(DoodleTheme.handwritingKey) private var doodleFont = false
     // One index for the whole navigation stack — every WordDetail in a chain
     // serves itself from this store via the environment.
     @State private var relatedWords = RelatedWordsStore()
@@ -87,8 +83,7 @@ struct OneWordApp: App {
                 .environment(auth)
                 // The appearance rides the same value: it can change the face as well as
                 // the palette, and `face()` is the one place the face is decided.
-                .environment(\.doodle, DoodleTheme(handwriting: doodleFont,
-                                                   appearance: look))
+                .environment(\.doodle, DoodleTheme(appearance: look))
                 .preferredColorScheme(look.colorScheme)
         }
         #if os(macOS)

@@ -418,7 +418,6 @@ struct RootView: View {
         }
         .padding(12)
         .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(8)))
-        .overlay(RoundedRectangle(cornerRadius: t.radius(8)).strokeBorder(t.ink.opacity(0.1)))
         .padding(.horizontal, 10)
         .padding(.top, 8)
         .transition(.opacity)

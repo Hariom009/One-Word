@@ -44,7 +44,6 @@ struct WelcomeView: View {
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
                     .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(16)))
-                    .overlay(RoundedRectangle(cornerRadius: t.radius(16)).strokeBorder(t.hairline))
                     .focused($focused)
                     .onSubmit(start)
                 Button(action: start) {
@@ -60,7 +59,7 @@ struct WelcomeView: View {
                 .buttonStyle(.plain)
                 .disabled(name.isEmpty)
                 .opacity(name.isEmpty ? 0.5 : 1)
-                Text("Stays on this Mac. No account, nothing is sent anywhere.")
+                Text("Your name stays on this device. No account needed.")
                     .font(.system(size: 10))
                     .foregroundStyle(t.muted)
                     .padding(.top, 4)

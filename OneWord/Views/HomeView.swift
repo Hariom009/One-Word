@@ -33,13 +33,10 @@ struct HomeView: View {
     @State private var pushFrom: Edge = .bottom
     /// Bumped by every double tap that keeps a word; the ribbon drops in off it.
     @State private var kept = 0
-    /// Which page of the phone feed is showing — the deck slot, or `endSlot` for the
-    /// page that says the day's feed is done. Written by the scroll view itself.
+    /// Which page of the phone feed is showing: the deck slot. Written by the scroll view itself.
     @State private var feedPage: Int? = 0
     /// The word whose full entry is open over the feed, the same sheet a list row opens.
     @State private var opened: Word?
-    /// Not a deck slot: the end page's id.
-    private static let endSlot = -1
     #if os(macOS)
     @State private var shortcutEnabled = false
     #endif
@@ -76,7 +73,6 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
-                .overlay(alignment: .top) { t.hairline.frame(height: 1) }
             }
             .background {
                 WordRefreshShortcut(enabled: shortcutEnabled && scenePhase == .active) { nextWord() }
@@ -129,7 +125,7 @@ struct HomeView: View {
             .onChange(of: day) { show() }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                // Coming back must not yank you out of the days you'd scrolled back into —
+                // Coming back must not yank you off the word you'd scrolled to —
                 // the same guard the catch below already uses. A new day is the exception:
                 // the feed has a new top, so take it.
                 guard calendar.startOfDay(for: .now) != shownDay || !model.isPeeking else { return }
@@ -178,7 +174,7 @@ struct HomeView: View {
     /// shows the words already passed, in the order they came.
     private func feed(_ t: Theme) -> some View {
         // A picked day stays put, as it did when a pull was the way on: one page, no feed.
-        let slots = day == nil ? Array(0..<dayCount) : [0]
+        let slots = day == nil ? Array(model.deck.indices) : [0]
         // The page height comes from a reader that ignores the safe area, NOT from
         // `containerRelativeFrame`. A scroll container is the screen minus its insets —
         // the header's and the tab bar's — so container-sized pages are about 290pt
@@ -197,11 +193,6 @@ struct HomeView: View {
                             .background(t.background)
                             .id(slot)
                     }
-                    if day == nil {
-                        endPage(t)
-                            .frame(height: screen.size.height)
-                            .id(Self.endSlot)
-                    }
                 }
                 .scrollTargetLayout()
             }
@@ -216,26 +207,25 @@ struct HomeView: View {
             .scrollBounceBehavior(.basedOnSize)
             .onChange(of: feedPage, initial: true) { _, slot in
                 // A picked day is one page showing THAT day; landing would pull today's back.
-                guard day == nil, let slot, slot != Self.endSlot, slot < dayCount else { return }
+                guard day == nil, let slot, model.deck.indices.contains(slot) else { return }
                 model.land(on: slot)
                 // Logged here, not in the card: a lazy stack builds a card a page before
-                // you reach it, and a word built ahead of you was never read. Honest now the
-                // pages are days — every word you can reach WAS your word on the day it names.
+                // you reach it, and a word built ahead of you was never read.
                 let shown = model.word
                 LearnedWords.record(shown, in: slot == 0 && SavedWords.pinned?.term == shown.term
                                     ? SavedWords.resource : dictionaryID)
-                // The day before's neighbours get ranked off the main thread now, so opening
+                // The next word's neighbours get ranked off the main thread now, so opening
                 // its full entry doesn't rank 12k dot products on its first frame.
-                if slot + 1 < dayCount { store.prefetch(model.pageWord(slot + 1), in: dictionaryID) }
+                if slot + 1 < model.deck.count { store.prefetch(model.deck[slot + 1], in: dictionaryID) }
             }
             // The landing is the feed's only answer to a swipe. `.selection`, not `.success`:
             // a detent under the thumb, not an achievement.
             .sensoryFeedback(.selection, trigger: feedPage)
             .sensoryFeedback(.success, trigger: kept)
             .accessibilityElement(children: .contain)
-            .accessibilityAction(named: "The day before") {
+            .accessibilityAction(named: "Another word") {
                 let next = (feedPage ?? 0) + 1
-                if next < dayCount { withAnimation { feedPage = next } }
+                if model.deck.indices.contains(next) { withAnimation { feedPage = next } }
             }
         }
         // On the reader, so `screen.size` is the whole screen and a page covers the
@@ -247,37 +237,11 @@ struct HomeView: View {
     /// keeps it and the way through to its full entry. Only the page you are on counts
     /// as visible — a card built ahead of you holds its clip on the first frame.
     private func card(_ slot: Int, _ t: Theme) -> some View {
-        let w = day == nil ? model.pageWord(slot) : model.word
+        let w = day == nil && model.deck.indices.contains(slot) ? model.deck[slot] : model.word
         return WordDetail(word: w, embedded: true, card: true, visible: slot == feedPage,
                           hero: true, onFullEntry: { opened = w })
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { if model.bookmark(w) { kept += 1 } }
-    }
-
-    /// The foot of the feed: where your days start. One word a day is the whole
-    /// premise, so the scroll ends where you began rather than running on into words
-    /// no day has handed you yet.
-    private func endPage(_ t: Theme) -> some View {
-        let first = date(back: dayCount - 1).formatted(date: .long, time: .omitted)
-        return VStack(spacing: 12) {
-            Text(dayCount > 1 ? "Back to the start" : "Your first word")
-                .font(doodle.face(30)).tracking(doodle.tracking(30))
-                .foregroundStyle(t.ink)
-            Text(dayCount > 1
-                 ? "\(first) was your first word. Every day since is above this one, and tomorrow adds another."
-                 : "You started today. Tomorrow brings your second, and this scroll grows a day at a time.")
-                .font(.system(size: 14))
-                .foregroundStyle(t.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 300)
-            Button("Back to today") { withAnimation { feedPage = 0 } }
-                .font(.system(size: 13, weight: .semibold))
-                .buttonStyle(.plain)
-                .foregroundStyle(t.accent)
-                .padding(.top, 6)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(24)
     }
 
     /// Pulling on iPhone and double-space on Mac share the same temporary preview.
@@ -360,38 +324,17 @@ struct HomeView: View {
     /// opened when there's no account to read one off. Never later than today.
     private var joinedDay: Date {
         // `firstOpened` is stamped in onAppear, which runs AFTER the first body — so zero
-        // here means "this very frame", not 1970. Unguarded it would size the feed at
-        // twenty thousand days before collapsing to one.
+        // here means "this very frame", not 1970.
         let stamped = firstOpened > 0 ? Date(timeIntervalSince1970: firstOpened) : .now
         return calendar.startOfDay(for: min(auth.joined ?? stamped, .now))
     }
 
-    /// How far the feed runs: today, plus every day back to the one you joined.
-    private var dayCount: Int {
-        max(calendar.dateComponents([.day], from: joinedDay, to: calendar.startOfDay(for: .now)).day ?? 0, 0) + 1
-    }
-
-    /// The day `page` pages down from today.
-    private func date(back page: Int) -> Date {
-        calendar.date(byAdding: .day, value: -max(page, 0), to: .now) ?? .now
-    }
-
-    /// What the strip says the page is: "Today", "Yesterday", the weekday while it's
-    /// still this week, then the date — with the year only once it isn't this one.
-    /// It follows the scroll, so the one thing that changes on every page is the one
-    /// that says which day you're reading. That's why the feed needs no dots or count.
+    /// "Today" over the whole feed, or the picked day, with the year only once it isn't this one.
     private var dayTitle: String {
-        let page = feedPage ?? 0
-        // The foot of the feed keeps the first day's name rather than falling back to today.
-        let shown = day ?? date(back: page == Self.endSlot ? dayCount - 1 : page)
-        if calendar.isDateInToday(shown) { return "Today" }
-        if calendar.isDateInYesterday(shown) { return "Yesterday" }
-        let back = calendar.dateComponents([.day], from: calendar.startOfDay(for: shown),
-                                           to: calendar.startOfDay(for: .now)).day ?? 0
-        if back < 7 { return shown.formatted(.dateTime.weekday(.wide)) }
-        return calendar.isDate(shown, equalTo: .now, toGranularity: .year)
-            ? shown.formatted(.dateTime.month(.wide).day())
-            : shown.formatted(.dateTime.month(.wide).day().year())
+        guard let day else { return "Today" }
+        return calendar.isDate(day, equalTo: .now, toGranularity: .year)
+            ? day.formatted(.dateTime.month(.wide).day())
+            : day.formatted(.dateTime.month(.wide).day().year())
     }
 
     /// Phone only: any day from the one you joined up to today. A pick closes it.

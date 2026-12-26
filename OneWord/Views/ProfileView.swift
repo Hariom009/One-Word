@@ -60,8 +60,7 @@ struct ProfileView: View {
         Avatar(stored: editing ? draftAvatar : avatar)
     }
 
-    /// The doodle theme's hand, for the display face. `.face()` hands back the
-    /// editorial serif untouched when the handwriting switch is off.
+    /// The picked appearance; `.face()` is its display face.
     @Environment(\.doodle) private var doodle
     var body: some View {
         let t = Theme.of(scheme, doodle)
@@ -127,7 +126,6 @@ struct ProfileView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(t.surface, in: RoundedRectangle(cornerRadius: t.radius(8)))
-                .overlay(RoundedRectangle(cornerRadius: t.radius(8)).strokeBorder(t.hairline))
                 .onSubmit(save)
         } else {
             Text(shownName)
@@ -453,8 +451,7 @@ struct ProfileView: View {
                         .foregroundStyle(on ? t.background : t.muted)
                         .padding(.horizontal, 11)
                         .padding(.vertical, 5)
-                        .background(on ? t.ink : .clear, in: Capsule())
-                        .overlay(Capsule().strokeBorder(on ? .clear : t.hairline))
+                        .background(on ? t.ink : t.surface, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -511,7 +508,6 @@ struct ProfileView: View {
         .padding(.horizontal, isPhone ? 16 : 14)
         .padding(.vertical, isPhone ? 14 : 11)
         .background { if !isPhone { RoundedRectangle(cornerRadius: t.radius(10)).fill(t.surface) } }
-        .overlay { if !isPhone { RoundedRectangle(cornerRadius: t.radius(10)).strokeBorder(t.hairline) } }
         .contentShape(Rectangle())
     }
 
@@ -599,7 +595,6 @@ func capsuleLabel(_ title: String, _ t: Theme, filled: Bool) -> some View {
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .background(filled ? t.ink : t.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(filled ? .clear : t.hairline))
         .contentShape(Capsule())
 }
 
@@ -608,7 +603,6 @@ struct ProfileCard: View {
     let t: Theme
     var body: some View {
         RoundedRectangle(cornerRadius: t.radius(12)).fill(t.surface)
-            .overlay(RoundedRectangle(cornerRadius: t.radius(12)).strokeBorder(t.hairline))
     }
 }
 
@@ -715,8 +709,8 @@ struct AvatarTile: View {
                 AvatarFace(avatar: avatar, url: url, photo: photo, size: 46, muted: theme.muted)
             }
         }
-        .overlay(Circle().strokeBorder(selected ? theme.ink : theme.hairline,
-                                       lineWidth: selected ? 2 : 1))
+        // The one ring kept: it says which face is picked.
+        .overlay(Circle().strokeBorder(selected ? theme.ink : .clear, lineWidth: 2))
         .padding(4)
         .background(selected ? theme.ink.opacity(0.06) : .clear, in: Circle())
         .contentShape(Circle())

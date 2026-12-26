@@ -2,17 +2,12 @@
 //  DoodleTheme.swift
 //  OneWord
 //
-//  The doodle theme — hand-drawn lettering, one switch. (It once had a second, for
-//  hand-drawn icons; that set was cut, and every glyph is an SF Symbol again.)
+//  Which appearance is picked, handed down the environment, and the display face that
+//  goes with it: Midnight's is Plus Jakarta Sans, every other look keeps the serif.
+//  `face()` is the one place the face is decided. (The name is from a doodle theme,
+//  hand-drawn icons and lettering, that has since been cut.)
 //
-//  It carries the appearance too. Not a doodle — but an appearance is the other
-//  thing that can change the display face (Midnight's is Plus Jakarta Sans), and
-//  `face()` is the one place the face is decided. The appearance is stored beside
-//  the doodle switches' own keys; this value carries which one is picked.
-//
-//  App-only, in the standard defaults (like `appearance`, unlike `showHindi`):
-//  the Pulpen face is not in the widget's bundle, so an App
-//  Group switch would promise the widget something it cannot draw.
+//  App-only, in the standard defaults: the widget has no Appearance.
 //
 //  Resolved once at the app root and handed down the environment, the way
 //  `Theme.of(scheme)` is resolved at the top of every body. A static UserDefaults
@@ -52,11 +47,9 @@ enum Glyph {
 
 // MARK: - The theme
 
-/// Whether the doodle hand is on, and which appearance is picked. A value,
-/// not a store: `OneWordApp` reads the defaults and puts one of these in the environment.
+/// Which appearance is picked. A value, not a store: `OneWordApp` reads the
+/// defaults and puts one of these in the environment.
 nonisolated struct DoodleTheme: Equatable {
-    /// Pulpen Snowman in place of the editorial serif.
-    var handwriting = false
     /// The appearance picked in Settings. It decides the palette through
     /// `Theme.of(_:_:)`, and Midnight also changes the display face to Plus Jakarta
     /// Sans. The appearance itself rather than a flag per theme, so a new one is a
@@ -67,36 +60,20 @@ nonisolated struct DoodleTheme: Equatable {
     /// that doesn't say otherwise.
     static let off = DoodleTheme()
 
-    /// Named once so the Settings switch, the app root and the capture HUD
-    /// cannot disagree about which key they are reading.
-    static let handwritingKey = "doodleFont"
-
     /// For the one place that is outside the SwiftUI environment: the capture HUD,
     /// which AppKit puts on screen in a window of its own.
     static var current: DoodleTheme {
-        DoodleTheme(handwriting: UserDefaults.standard.bool(forKey: handwritingKey),
-                    appearance: .stored(UserDefaults.standard.string(forKey: "appearance")))
+        DoodleTheme(appearance: .stored(UserDefaults.standard.string(forKey: "appearance")))
     }
 
     // MARK: The face
 
-    /// Pulpen Snowman's PostScript names — not the family name, which resolves to
-    /// Regular for both weights and would silently ignore the light request.
-    private static let regularFace = "PulpenSnowmanRegular"
-    private static let lightFace = "PulpenSnowmanLight"
-
-    /// Measured, not guessed: at the same point size Pulpen's caps stand 0.795em
-    /// against New York's 0.705em, so asking for 22 would draw 13% larger than
-    /// every layout on the page was spaced for. 0.92 lands the two cap heights on
-    /// each other and leaves the marker face a hair of the generosity it wants.
-    private static let opticalScale: CGFloat = 0.92
-
-    /// Plus Jakarta Sans ships as one variable font per slant, so here — unlike
-    /// Pulpen — the family name is the right handle: `.weight()` drives the wght
-    /// axis and `.italic()` finds the italic file. Both checked against a render.
+    /// Plus Jakarta Sans ships as one variable font per slant, so the family name is
+    /// the right handle: `.weight()` drives the wght axis and `.italic()` finds the
+    /// italic file. Both checked against a render.
     private static let sansFamily = "Plus Jakarta Sans"
 
-    /// Measured the same way: Jakarta's caps stand 0.745em against New York's
+    /// Measured, not guessed: Jakarta's caps stand 0.745em against New York's
     /// 0.705em, and 0.946 lands them on the serif's cap height.
     private static let sansScale: CGFloat = 0.946
 
@@ -105,20 +82,11 @@ nonisolated struct DoodleTheme: Equatable {
     ///
     /// `fixedSize:`, not `size:`, to match what it replaces: `Font.serif` is
     /// `.system(size:)`, which does not scale with Dynamic Type. `.custom(_:size:)`
-    /// does, and flipping the switch would quietly change more than the face.
+    /// does, and picking Midnight would quietly change more than the face.
     ///
-    /// Neither Pulpen nor Jakarta carries Devanagari (Pulpen has no em-dash either);
-    /// CoreText falls those back to the system face on its own, so the Hindi line
-    /// stays readable rather than turning into a row of boxes.
-    ///
-    /// Handwriting outranks Midnight. It is a choice about the face and nothing
-    /// else, so it wins the face; Midnight keeps its palette either way.
+    /// Jakarta carries no Devanagari; CoreText falls it back to the system face on its
+    /// own, so the Hindi line stays readable rather than turning into a row of boxes.
     func face(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        if handwriting {
-            let light = weight == .light || weight == .ultraLight || weight == .thin
-            return .custom(light ? Self.lightFace : Self.regularFace,
-                           fixedSize: size * Self.opticalScale)
-        }
         if appearance == .midnight {
             // Regular reads thin set light-on-dark, so regular asks draw at medium;
             // every other weight is taken as meant.
@@ -129,11 +97,11 @@ nonisolated struct DoodleTheme: Equatable {
     }
 
     /// Letter-spacing for display type drawn at `size`. Midnight's sans is set
-    /// tight, −3%, the way a geometric face is meant to be read large; the serif and
-    /// the marker were spaced for their own tracking and get none. Only the big set
-    /// pieces ask — at row size the sans keeps its natural spacing.
+    /// tight, −3%, the way a geometric face is meant to be read large; the serif was
+    /// spaced for its own tracking and gets none. Only the big set pieces ask — at row
+    /// size the sans keeps its natural spacing.
     func tracking(_ size: CGFloat) -> CGFloat {
-        appearance == .midnight && !handwriting ? -size * Self.sansScale * 0.03 : 0
+        appearance == .midnight ? -size * Self.sansScale * 0.03 : 0
     }
 }
 
@@ -160,7 +128,7 @@ private struct DoodleThemeKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// The doodle switch and Midnight. Read it at the top of a body beside
+    /// The picked appearance. Read it at the top of a body beside
     /// `Theme.of(scheme, doodle)` — the two answer the same kind of question.
     var doodle: DoodleTheme {
         get { self[DoodleThemeKey.self] }

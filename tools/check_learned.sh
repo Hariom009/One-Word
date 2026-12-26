@@ -105,6 +105,12 @@ enum Check {
         check(model.word.term == waiting, "a pull brings in the word drawn ahead")
         check(model.upcoming.term != waiting, "and draws a fresh one behind it")
 
+        model.refresh()
+        check(model.deck.first?.term == model.word.term, "the feed opens on the day's word")
+        for page in 1...20 { model.land(on: page) }
+        check(model.deck.count == 23, "and always has a page behind the one you're on")
+        check(Set(model.deck.map(\.term)).count == model.deck.count, "and every page is a new word")
+
 
         print("\nbookmarks")
         AppGroup.defaults.removePersistentDomain(forName: AppGroup.id)
