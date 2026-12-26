@@ -40,7 +40,7 @@ enum Gender: String, CaseIterable, Identifiable {
 /// Never named after the provider: the app says "Account", not whose account.
 enum Avatar: String, CaseIterable, Identifiable {
     case account, photo, female, male, boy, redhead, businesswoman, woman, man,
-         walter, simpson, alien, dog, pumpkin
+         alien, pumpkin
 
     var id: String { rawValue }
 
@@ -67,10 +67,7 @@ enum Avatar: String, CaseIterable, Identifiable {
         case .businesswoman: return ("Businesswoman", "businesswoman_profile")
         case .woman:         return ("Woman", "mature_woman_profile")
         case .man:           return ("Man", "black_male_profile")
-        case .walter:        return ("Walter", "walter_profile")
-        case .simpson:       return ("Simpson", "simpson_profile")
         case .alien:         return ("Alien", "alient_profile")   // the typo is the asset's
-        case .dog:           return ("Dog", "dog_profile")
         case .pumpkin:       return ("Pumpkin", "pumpkin_profile")
         }
     }
