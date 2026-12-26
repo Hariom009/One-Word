@@ -17,9 +17,6 @@ struct SettingsView: View {
     /// SwiftUI's own URL opener: LaunchServices on the Mac, UIApplication on iOS.
     @Environment(\.openURL) private var openURL
     @AppStorage("appearance") private var appearance = Appearance.initial.rawValue
-    // Two switches, not one: the drawings and the handwriting are separate tastes.
-    // App-only — the widget's bundle carries neither the art nor the face.
-    @AppStorage(DoodleTheme.handwritingKey) private var doodleFont = false
     // App Group, like the dictionary: one switch drives the app and the widget.
     @AppStorage("showHindi", store: AppGroup.defaults) private var showHindi = true
     @AppStorage("showExample", store: AppGroup.defaults) private var showExample = true
@@ -33,7 +30,7 @@ struct SettingsView: View {
     /// App-only: the profile shows the goal, the widget never does.
     @AppStorage("fluencyGoal") private var fluencyGoal = false
     @Environment(\.colorScheme) private var scheme
-    /// The doodle switches and Midnight, as the app root resolved them.
+    /// The picked appearance, as the app root resolved it.
     @Environment(\.doodle) private var doodle
     /// Premium's section, and the fluency goal, which only the German shelf feeds.
     @Environment(PremiumViewModel.self) private var premium
@@ -82,27 +79,6 @@ struct SettingsView: View {
                             .accessibilityAddTraits(mode == .stored(appearance) ? .isSelected : [])
                         }
                     }
-                }
-
-                section("Doodle", t,
-                        note: "The app only. The widget keeps its serif \u{2014} "
-                            + "the face doesn't ship inside it.") {
-                    card(t) {
-                        row("Handwritten type",
-                            "Sets the headwords and titles in Pulpen Snowman.",
-                            t,
-                            info: """
-                            Pulpen Snowman draws Latin letters, digits and \
-                            quotation marks. It has no Devanagari and no em-dash, \
-                            so the Hindi meaning \u{2014} and the odd long dash \u{2014} \
-                            keep the system face underneath.
-                            """,
-                            sample: true) {
-                            Toggle("Handwritten type", isOn: $doodleFont).labelsHidden()
-                        }
-                    }
-                    .toggleStyle(.switch)
-                    .tint(t.accent)
                 }
 
                 section("The entry", t, note: "Applies to the widget too.") {
@@ -308,7 +284,6 @@ struct SettingsView: View {
                               _ caption: String,
                               _ t: Theme,
                               info: String? = nil,
-                              sample: Bool = false,
                               @ViewBuilder control: () -> C) -> some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
@@ -316,7 +291,7 @@ struct SettingsView: View {
                     Text(title)
                         .font(.system(size: 13))
                         .foregroundStyle(t.ink)
-                    if let info { InfoButton(text: info, theme: t, sample: sample) }
+                    if let info { InfoButton(text: info, theme: t) }
                 }
                 Text(caption)
                     .font(.system(size: 11))
@@ -336,8 +311,6 @@ struct SettingsView: View {
 private struct InfoButton: View {
     let text: String
     let theme: Theme
-    /// Leads with the doodle sample, for the handwriting row.
-    var sample = false
     @State private var showing = false
 
     var body: some View {
@@ -356,7 +329,6 @@ private struct InfoButton: View {
             // popover and leaves near-white ink on near-white.
             // On iPhone the popover adapts to a sheet; the detent keeps it a bottom sheet.
             VStack(alignment: .leading, spacing: 14) {
-                if sample { DoodleSample(theme: theme) }
                 Text(text)
                     .font(.system(size: 12))
                     .foregroundStyle(theme.ink)
@@ -377,33 +349,6 @@ private struct InfoButton: View {
     }
 }
 
-/// The doodle hand in a strip the size of a row: a word in the face the headwords
-/// would take. It reads `\.doodle` rather than the switch, so it shows what the
-/// app is actually about to look like and not what Settings thinks it asked for.
-private struct DoodleSample: View {
-    let theme: Theme
-    @Environment(\.doodle) private var doodle
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("ephemeral")
-                    .font(doodle.face(30))
-                    .foregroundStyle(theme.ink)
-                Text("lasting a very short time")
-                    .font(.system(size: 12))
-                    .foregroundStyle(theme.muted)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius(10)))
-        .overlay(RoundedRectangle(cornerRadius: theme.radius(10)).strokeBorder(theme.hairline))
-        .animation(.easeInOut(duration: 0.18), value: doodle)
-        .accessibilityHidden(true)   // the row under it says what it shows
-    }
-}
-
 /// A miniature page in the mode it names — paper, night, or both — so the choice
 /// is shown rather than spelled. System is the two halves side by side.
 private struct AppearanceTile: View {
@@ -411,8 +356,7 @@ private struct AppearanceTile: View {
     let selected: Bool
     let theme: Theme
 
-    /// The doodle theme's hand, for the display face. `.face()` hands back the
-    /// editorial serif untouched when the handwriting switch is off.
+    /// The picked appearance; `.face()` is its display face.
     @Environment(\.doodle) private var doodle
     var body: some View {
         VStack(spacing: 8) {

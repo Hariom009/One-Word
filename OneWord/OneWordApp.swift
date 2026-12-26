@@ -20,10 +20,6 @@ struct OneWordApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     #endif
     @AppStorage("appearance") private var appearance = Appearance.initial.rawValue
-    // The doodle theme's two switches, read HERE and nowhere else: a view that
-    // asked UserDefaults directly would draw the right thing once and then never
-    // hear the switch flip. Down the environment, every pane redraws together.
-    @AppStorage(DoodleTheme.handwritingKey) private var doodleFont = false
     // One index for the whole navigation stack — every WordDetail in a chain
     // serves itself from this store via the environment.
     @State private var relatedWords = RelatedWordsStore()
@@ -92,8 +88,7 @@ struct OneWordApp: App {
                 .environment(premium)
                 // The appearance rides the same value: it can change the face as well as
                 // the palette, and `face()` is the one place the face is decided.
-                .environment(\.doodle, DoodleTheme(handwriting: doodleFont,
-                                                   appearance: look))
+                .environment(\.doodle, DoodleTheme(appearance: look))
                 .preferredColorScheme(look.colorScheme)
                 // Premium belongs to the App Store's Apple ID, not a sign-in: no one to wait for.
                 // Does nothing while Features.premium is off.
@@ -116,7 +111,7 @@ struct OneWordApp: App {
                 .environment(premium)
                 // A scene of its own, so the look is handed in again: the same palette and
                 // scheme as the main window, not the light default.
-                .environment(\.doodle, DoodleTheme(handwriting: doodleFont, appearance: look))
+                .environment(\.doodle, DoodleTheme(appearance: look))
                 .preferredColorScheme(look.colorScheme)
                 // A window restored on its own at launch has no RootView to load the prices.
                 .task { if premium.product == nil { await premium.load() } }

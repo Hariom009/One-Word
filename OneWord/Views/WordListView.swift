@@ -49,8 +49,7 @@ struct WordListView: View {
     /// itself. Nothing you pick elsewhere changes what either one can find.
     private var everywhere: Bool { wordbook == nil }
 
-    /// The doodle theme's hand, for the display face. `.face()` hands back the
-    /// editorial serif untouched when the handwriting switch is off.
+    /// The picked appearance; `.face()` is its display face.
     @Environment(\.doodle) private var doodle
     /// ⌘K from the sidebar should land in the field, so only Search takes focus;
     /// Bookmarks waits to be clicked.

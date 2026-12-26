@@ -73,8 +73,7 @@ struct ProfileView: View {
         Avatar(stored: editing ? draftAvatar : avatar)
     }
 
-    /// The doodle theme's hand, for the display face. `.face()` hands back the
-    /// editorial serif untouched when the handwriting switch is off.
+    /// The picked appearance; `.face()` is its display face.
     @Environment(\.doodle) private var doodle
     var body: some View {
         let t = Theme.of(scheme, doodle)
