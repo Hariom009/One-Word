@@ -4,15 +4,14 @@
 //
 //  The app's appearance preference. `.system` follows the device's light or dark.
 //  `.midnight` is a palette as well as a scheme: it forces dark and repaints the
-//  app with its own ground and accent (Theme.midnight). `.umber` is the same kind of thing built the opposite way: warm,
-//  flat and serif where Midnight is cool, lit and sans (Theme.umber).
+//  app with its own ground and accent (Theme.midnight).
 //
 
 import SwiftUI
 
 /// nonisolated: a plain value, and `DoodleTheme.current` reads it off the main actor.
 nonisolated enum Appearance: String, CaseIterable, Identifiable {
-    case system, midnight, umber
+    case system, midnight
 
     /// What a fresh install, a missing key or an unknown string resolves to.
     static let initial = Appearance.midnight
@@ -32,7 +31,6 @@ nonisolated enum Appearance: String, CaseIterable, Identifiable {
         switch self {
         case .system:   return "System"
         case .midnight: return "Midnight"
-        case .umber:    return "Umber"
         }
     }
 
@@ -40,7 +38,7 @@ nonisolated enum Appearance: String, CaseIterable, Identifiable {
     var colorScheme: ColorScheme? {
         switch self {
         case .system:           return nil
-        case .midnight, .umber: return .dark
+        case .midnight:         return .dark
         }
     }
 
@@ -51,7 +49,7 @@ nonisolated enum Appearance: String, CaseIterable, Identifiable {
     var paintsPalette: Bool {
         switch self {
         case .system:           return false
-        case .midnight, .umber: return true
+        case .midnight:         return true
         }
     }
 }

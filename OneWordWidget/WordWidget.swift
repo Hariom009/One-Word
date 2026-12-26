@@ -16,13 +16,12 @@ import AppIntents
 /// the dictionary picked in the app's Settings (shared via the App Group); the rest
 /// pin the widget to a specific dictionary regardless of the app.
 enum WidgetDictionary: String, AppEnum {
-    case followApp, words, emotions, philosophy, startup, idioms, sanskrit
+    case followApp, words, emotions, philosophy, startup, idioms, classical, sanskrit
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Dictionary"
     // ponytail: mirrors Wordbook.all by hand — a literal is all AppIntents accepts here.
     // Cats & Dogs (pets) and Picture Book are app-only and left out on purpose: a widget
     // can't play the sound, and the photos ship in the app bundle only.
-    // When Premium ships, locked shelves take a "· Premium" suffix again.
     static var caseDisplayRepresentations: [WidgetDictionary: DisplayRepresentation] = [
         .followApp:   "Follow App Settings",
         .words:       "Everyday English",
@@ -30,19 +29,27 @@ enum WidgetDictionary: String, AppEnum {
         .philosophy:  "Philosophy",
         .startup:     "Corporate Slang",
         .idioms:      "Idioms",
+        .classical:   "Classical English",
         .sanskrit:    "Sanskrit",
     ]
 
     /// Bundled JSON resource name (`<resource>.json`). `.followApp` resolves at read
     /// time from the App Group so it mirrors the app's current Settings choice.
-    /// Resolved through Premium: this is the widget's only dictionary read, so the one
-    /// gate here covers both the Edit-menu pick and Follow App Settings.
     var resource: String {
-        let picked = Premium.resolve(self == .followApp ? AppGroup.dictionaryID : rawValue)
-        // A shelf this build hides (Shelves.json) shows Everyday English too.
+        let picked = self == .followApp ? AppGroup.dictionaryID : rawValue
+        // A shelf this build hides (Shelves.json) shows Everyday English.
         let id = picked == SavedWords.resource ? picked : Shelves.resolve(picked)
         // App-only books: Follow App Settings shows Everyday English while one is the app's pick.
         return id == "pets" || id == "pictures" ? "words" : id
+    }
+}
+
+/// What the Edit menu lists: Follow App Settings, and only the shelves this build shows
+/// (Shelves.json). The enum keeps every case so a widget set to a now-hidden shelf still
+/// decodes; `resource` turns that pick into Everyday English.
+struct VisibleDictionaries: DynamicOptionsProvider {
+    func results() async throws -> [WidgetDictionary] {
+        WidgetDictionary.allCases.filter { $0 == .followApp || Shelves.isVisible($0.rawValue) }
     }
 }
 
@@ -51,7 +58,7 @@ struct SelectDictionaryIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Dictionary"
     static var description = IntentDescription("Choose which dictionary the widget shows.")
 
-    @Parameter(title: "Dictionary", default: .followApp)
+    @Parameter(title: "Dictionary", default: .followApp, optionsProvider: VisibleDictionaries())
     var dictionary: WidgetDictionary
 }
 

@@ -20,8 +20,6 @@ struct HomeView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.doodle) private var doodle
     @Environment(AuthViewModel.self) private var auth
-    /// Owning Premium shows as one sky spark after "Today"; Home sells nothing either way.
-    @Environment(PremiumViewModel.self) private var premium
     /// Phone only: the day picked from the title's calendar. nil = today, and stays
     /// today across midnight rather than freezing on the day it was opened.
     @State private var day: Date?
@@ -94,7 +92,7 @@ struct HomeView: View {
             // paged to and the snap drifted further out with each swipe.
             // Clear: the word's picture runs up under the strip. Hear it is on the page.
             .paneHeader(isPhone ? dayTitle : Date.now.formatted(.dateTime.month(.wide).day().year()),
-                        titleAction: isPhone ? { picking = true } : nil, spark: premium.isUnlocked,
+                        titleAction: isPhone ? { picking = true } : nil,
                         clear: true) {
                 // The phone's book is a button in its own cloth, off the picture; the Mac's
                 // rides over the word, with Dictionaries a click away in the sidebar.
@@ -194,6 +192,9 @@ struct HomeView: View {
                     ForEach(slots, id: \.self) { slot in
                         card(slot, t)
                             .frame(height: screen.size.height)
+                            // Opaque: a page is see-through below its hero, and Midnight's
+                            // band — fixed behind the feed — showed in that gap as it passed.
+                            .background(t.background)
                             .id(slot)
                     }
                     if day == nil {
@@ -207,8 +208,9 @@ struct HomeView: View {
             // `.viewAligned`, not `.paging`: paging snaps by the container, which is the
             // short measure above, so a full-height page and a container-high snap would
             // drift further apart with every swipe. View-aligned snapping follows the
-            // pages themselves, so the two can never disagree.
-            .scrollTargetBehavior(.viewAligned)
+            // pages themselves, so the two can never disagree. `.always`: one swipe, one
+            // word, however hard the flick — unlimited, a quick one ran through nine days.
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
             .scrollPosition(id: $feedPage)
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
@@ -467,6 +469,5 @@ private struct PullForNext: ViewModifier {
 #Preview {
     NavigationStack { HomeView(pane: .constant(.home)) }
         .environment(RelatedWordsStore())
-        .environment(PremiumViewModel())
         .environment(AuthViewModel())
 }

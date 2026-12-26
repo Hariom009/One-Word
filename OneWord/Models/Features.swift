@@ -4,13 +4,10 @@
 //
 //  What this build ships. Flip a flag, not a branch: the code for a held-back
 //  feature stays on main and compiles, so turning it on later is one line.
-//  App-only — the widget sees Premium's rules through Premium.free instead.
+//  App-only — which dictionaries show, in the app and the widget, is Shelves.json's call.
 //
 
 enum Features {
-    /// The paywall, the gates, the sidebar plan tag. Off: every shelf in Wordbook.all is free
-    /// and Premium is a tag only — sold in Profile (ProfileView.plans), it unlocks nothing.
-    static let premium = false
     /// The Practice pane and its Settings section.
     static let practice = false
     /// The History pane's sidebar row. Off: past days aren't browsable; Home still shows today.

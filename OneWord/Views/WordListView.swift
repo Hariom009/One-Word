@@ -37,8 +37,6 @@ struct WordListView: View {
     /// The word a row opened, shown as a sheet over the list.
     @State private var opened: WordListViewModel.Hit?
     @Environment(\.colorScheme) private var scheme
-    /// Search spans locked books too: their words are listed as a teaser, meaning withheld.
-    @Environment(PremiumViewModel.self) private var premium
 
     init(wordbook: Wordbook? = nil) {
         self.wordbook = wordbook
@@ -167,7 +165,7 @@ struct WordListView: View {
                         .foregroundStyle(t.muted)
                         .lineLimit(1)
                 }
-                if showHindi && premium.allows(hit.shelf) && !hit.word.hindi.isEmpty {
+                if showHindi && !hit.word.hindi.isEmpty {
                     Text(hit.word.hindi)
                         .font(.system(size: 13))
                         .foregroundStyle(t.muted)
@@ -195,8 +193,7 @@ struct WordListView: View {
                     .foregroundStyle(t.muted)
                     .lineLimit(1)
                     .frame(width: Self.posWidth, alignment: .leading)
-                // The gloss IS the meaning for a Hindi reader — a locked word keeps it.
-                if showHindi && premium.allows(hit.shelf) {
+                if showHindi {
                     Text(hit.word.hindi)
                         .font(.system(size: 14))
                         .foregroundStyle(t.muted)
@@ -219,16 +216,14 @@ struct WordListView: View {
     /// hovering.
     private func shelfMark(_ shelf: String, _ t: Theme) -> some View {
         let shelfBook = Wordbook.named(shelf)
-        let locked = !premium.allows(shelf)
         return HStack(spacing: 4) {
             Image(systemName: shelfBook.symbol).font(.system(size: 9))
             Text(shelfBook.shortName).font(.system(size: 11))
-            if locked { Image(systemName: "lock.fill").font(.system(size: 8)) }
         }
         .foregroundStyle(t.muted)
         .lineLimit(1)
         .help(shelfBook.name)
-        .accessibilityLabel(locked ? "\(shelfBook.name), Premium" : shelfBook.name)
+        .accessibilityLabel(shelfBook.name)
     }
 
     private func emptyState(_ t: Theme) -> some View {
@@ -291,5 +286,4 @@ struct WordListView: View {
 #Preview {
     NavigationStack { WordListView() }
         .environment(RelatedWordsStore())
-        .environment(PremiumViewModel())
 }

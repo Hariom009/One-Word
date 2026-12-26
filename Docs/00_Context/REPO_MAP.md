@@ -8,8 +8,8 @@ layering see [ARCHITECTURE.md](ARCHITECTURE.md); for what the app *is*, see
 One Word/
 ├── OneWord/              macOS app target
 ├── OneWordWidget/        WidgetKit extension target
+├── OldSchoolNotes/       OldSchool Notes: a separate macOS notes app, own target and scheme
 ├── OneWord.xcodeproj/    project file — see "Adding files" below
-├── StoreKit/             OneWord.storekit — local purchase testing, used by the OneWord scheme's Run action (not shipped)
 ├── tools/                verification gates + word generators (not shipped)
 ├── site/                 public website — landing, privacy, support; Firebase Hosting (not part of any Xcode target)
 └── Docs/                 all written docs — see Docs/README.md
@@ -27,8 +27,8 @@ One Word/
 | `Models/` | App-only data and state: `Wordbook`, `Appearance`, `LearnedWords`, `RelatedWords`, `Sentences`, `CloudSync` — and app-only data files (`sentences.json`). | No SwiftUI. Not visible to the widget. |
 | `Sounds/` | Real recordings a sound book plays, `<book>-<term>.m4a` (Cats & Dogs: `pets-trill.m4a`), named by each entry's `sound` field. CC0; provenance in `Docs/06_Misc/PETS_SOUND_CANDIDATES.md`. | App-only, not visible to the widget. `check_words` fails if a `sound` has no file here. |
 | `Pictures/` | The picture book's photos, `pictures-<term>.jpg` (≤800px JPEG), named by each entry's `image` field. CC0 / public domain from Wikimedia Commons; provenance in `Docs/06_Misc/PICTURES_IMAGE_SOURCES.md`. | App-only, not visible to the widget. `check_words` fails if an `image` has no file here. |
-| `Shared/` | `Word`, `WordProvider`, `WordSelectionStore`, `SavedWords`, `Theme`, `AppGroup`, `Premium`, `Shelves` (with `Shelves.json`, the per-release switch for which dictionaries show), and every `<book>.json`. | **Member of BOTH targets.** Anything the widget reads must live here. |
-| `Assets.xcassets/` | App icon (Mac set plus one iOS 1024), accent color, dictionary covers, avatars, `Cat/Poses/` (`cat_cushion`, `cat_cafe`: the paywall's two cat drawings, 1x slot). | |
+| `Shared/` | `Word`, `WordProvider`, `WordSelectionStore`, `SavedWords`, `Theme`, `AppGroup`, `Shelves` (with `Shelves.json`, the per-release switch for which dictionaries show), and every `<book>.json`. | **Member of BOTH targets.** Anything the widget reads must live here. |
+| `Assets.xcassets/` | App icon (Mac set plus one iOS 1024), accent color, dictionary covers, avatars. | |
 | `OneWord.entitlements`, `OneWord-iOS.entitlements` | One per platform, picked by `CODE_SIGN_ENTITLEMENTS[sdk=…]`. The iOS one has no sandbox key and a `group.`-prefixed App Group. | Edit the iOS file by hand: Xcode's Signing editor only touches the Mac one. |
 | `PrivacyInfo.xcprivacy` | Required-reason APIs (UserDefaults) and collected data types. Required for an iOS upload. | |
 
@@ -42,6 +42,12 @@ and `PrivacyInfo.xcprivacy` (the widget is its own binary, so it declares its ow
 No view models: a widget is timeline-driven, not user-event-driven, so `TimelineProvider`
 *is* its driver. It reads `OneWord/Shared/` and nothing else from the app.
 
+## OldSchoolNotes/ — a second app
+
+A standalone, Mac-only, sandboxed notes app (SwiftUI + SwiftData, bundle ID
+`com.hariom.swift.oldschoolnotes`). It shares the project file with One Word and nothing else:
+no `OneWord/Shared/`, no Firebase, no widget.
+
 ## tools/ — gates and generators
 
 | Path | What |
@@ -50,16 +56,16 @@ No view models: a widget is timeline-driven, not user-event-driven, so `Timeline
 | `check_related.sh` | Related-words embedding coverage per book (≥99%). |
 | `check_learned.sh` | Learned-log recording and per-shelf counting. |
 | `check_capture.sh` | Pinned-word precedence over the daily offset. |
-| `check_premium.sh` | Premium's rules: what's free, what unlocking opens, what losing Premium does to the pick, and the yearly-savings figure. |
+| `check_shelves.sh` | Which dictionaries show: `Shelves.json` is sound, a broken one fails closed, and the widget offers every shelf the app does. |
 | `check_sentences.sh` | Practice corpus decodes; the reel's draw excludes and stays uniform. |
 | `check_sync.sh` | iCloud sync's merge rules: earliest learned date, latest bookmark event wins, tombstones, idempotence. |
 | `*Check.swift` | Headless harnesses the `check_*.sh` scripts compile and run. |
 | `gen_words/` | Python word-set generation/translation. Has its own README. |
 
-Run all seven before calling work done:
+Run all eight before calling work done:
 
 ```bash
-for s in check_words check_related check_learned check_capture check_sentences check_premium check_sync; do bash tools/$s.sh; done
+for s in check_words check_related check_learned check_capture check_sentences check_shelves check_sync check_assets; do bash tools/$s.sh; done
 ```
 
 They compile source **by explicit path** — moving a Swift file means updating the script
@@ -84,9 +90,9 @@ it names the exact path. Only `00_Context/` is kept current — the rest is a po
 
 ## Adding files
 
-`OneWord/` is an Xcode 16 **file-system-synchronized group** (the one
-`PBXFileSystemSynchronizedRootGroup` in `project.pbxproj`): create a file or folder on disk
-and it joins the app target automatically. No `project.pbxproj` edit, no target-membership
+`OneWord/` and `OldSchoolNotes/` are Xcode 16 **file-system-synchronized groups** (the two
+`PBXFileSystemSynchronizedRootGroup`s in `project.pbxproj`): create a file or folder on disk
+and it joins that folder's app target automatically. No `project.pbxproj` edit, no target-membership
 step. `OneWordWidget/` is **not** synchronized: the widget target lists its files explicitly,
 so a new widget file needs a project-file edit.
 

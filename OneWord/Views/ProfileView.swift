@@ -21,7 +21,6 @@
 import SwiftUI
 import Combine   // NotificationCenter.publisher — MEMBER_IMPORT_VISIBILITY needs it named
 import UniformTypeIdentifiers   // UTType.image, for the photo picker
-import StoreKit   // manageSubscriptionsSheet — MEMBER_IMPORT_VISIBILITY needs it named
 
 struct ProfileView: View {
     /// So the bookmark count can send you to the Bookmarks pane on the Mac rather
@@ -41,16 +40,6 @@ struct ProfileView: View {
     @AppStorage("profilePhoto") private var photo: Data?
     /// Set in Settings. Off, the raw count above is the whole story.
     @AppStorage("fluencyGoal") private var fluencyGoal = false
-    /// The goal counts only the German shelf, so it waits for German to unlock.
-    @Environment(PremiumViewModel.self) private var premium
-
-    /// iPhone and iPad: the plans as a sheet. The Mac opens their window instead.
-    @State private var paywall = false
-    @Environment(\.openWindow) private var openWindow
-    /// The plan row's perks, folded until "What's included" is tapped.
-    @State private var perksShown = false
-    @State private var managing = false
-    @Environment(\.openURL) private var openURL
 
     @State private var editing = false
     @State private var draftName = ""
@@ -81,8 +70,8 @@ struct ProfileView: View {
                 header(t)
                 if editing { picture(t) }
                 stats(t)
-                if fluencyGoal && premium.allows(Wordbook.german.id) { goal(t) }
-                if premium.isUnlocked { premiumCard(t) } else { plans(t) }
+                // Only the German shelf feeds the goal, so it waits for that shelf to show.
+                if fluencyGoal && Shelves.isVisible(Wordbook.german.id) { goal(t) }
                 details(t)
                 rows(t)
                 if Features.accounts { footer(t) }
@@ -104,61 +93,27 @@ struct ProfileView: View {
             model.refresh()
         }
         .task { model.refresh() }
-        .sheet(isPresented: $paywall) { PaywallView() }
-        #if os(iOS)
-        .manageSubscriptionsSheet(isPresented: $managing)
-        #endif
         .environment(\.paneGlow, false)
-    }
-
-    /// The plans: their own window on the Mac, a sheet on iPhone and iPad.
-    private func showPlans() {
-        #if os(macOS)
-        openWindow(id: PaywallView.windowID)
-        #else
-        paywall = true
-        #endif
     }
 
     // MARK: - Header
 
-    /// Face, name, email, and the one button that puts the pane into edit mode.
-    /// A phone stacks the three in the middle, with Edit up in the strip.
-    @ViewBuilder private func header(_ t: Theme) -> some View {
-        if isPhone {
-            VStack(spacing: 14) {
-                AvatarFace(avatar: shownAvatar, url: auth.photoURL,
-                           photo: photo, size: 96, muted: t.muted, ringed: premium.isUnlocked)
-                    .overlay(Circle().strokeBorder(t.hairline))
-                    .modifier(SkyRing(on: premium.isUnlocked))
-                VStack(spacing: 4) {
-                    nameLine(t).multilineTextAlignment(.center)
-                    if premium.isUnlocked { PlanTag(text: "Premium", premium: true) }
-                    emailLine(t)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-        } else {
-            HStack(alignment: .center, spacing: 18) {
-                AvatarFace(avatar: shownAvatar, url: auth.photoURL,
-                           photo: editing ? draftPhoto : photo, size: 76, muted: t.muted,
-                           ringed: premium.isUnlocked)
-                    .overlay(Circle().strokeBorder(t.hairline))
-                    .modifier(SkyRing(on: premium.isUnlocked))
+    /// Face beside name and email, and the one button that puts the pane into edit mode.
+    /// A phone keeps Edit up in the strip.
+    private func header(_ t: Theme) -> some View {
+        HStack(alignment: .center, spacing: isPhone ? 16 : 18) {
+            AvatarFace(avatar: shownAvatar, url: auth.photoURL,
+                       photo: editing ? draftPhoto : photo, size: isPhone ? 84 : 76, muted: t.muted)
 
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 10) {
-                        nameLine(t)
-                        if premium.isUnlocked && !editing { PlanTag(text: "Premium", premium: true) }
-                    }
-                    emailLine(t)
-                }
-
-                Spacer(minLength: 8)
-                editControls(t)
+            VStack(alignment: .leading, spacing: 5) {
+                nameLine(t)
+                emailLine(t)
             }
+
+            Spacer(minLength: 8)
+            if !isPhone { editControls(t) }
         }
+        .padding(.top, isPhone ? 4 : 0)
     }
 
     @ViewBuilder private func nameLine(_ t: Theme) -> some View {
@@ -180,6 +135,7 @@ struct ProfileView: View {
                 .tracking(doodle.tracking(28))
                 .foregroundStyle(t.ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)   // a long name beside the face, on a phone
         }
     }
 
@@ -510,206 +466,6 @@ struct ProfileView: View {
         .accessibilityLabel("Gender")
     }
 
-    // MARK: - Plan
-
-    /// A free reader's plan: the "Violet café" card — a deep violet fill, the café cat at
-    /// its table, one small See plans. The whole card is the button (a thumb-sized target
-    /// around a small-looking pill). Restore stays in reach under it, as App Review wants.
-    /// An owner sees `premiumCard` instead.
-    private func plans(_ t: Theme) -> some View {
-        section("Plan", t, note: premium.problem) {
-            VStack(alignment: .leading, spacing: 8) {
-                Button { showPlans() } label: { cafeCard }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("One Word Premium, \(offerLine)")
-                    .accessibilityHint("Shows the yearly, monthly and lifetime plans")
-                    .accessibilityAddTraits(.isButton)
-                HStack(spacing: 4) {
-                    Text("You\u{2019}re on Free \u{00B7}")
-                        .foregroundStyle(t.muted)
-                    restoreButton(t)
-                }
-                .font(.system(size: 12))
-                .padding(.leading, 4)
-            }
-        }
-    }
-
-    /// The card's colours: fixed on every appearance, Midnight's indigo deepened into violet.
-    private static let cafeFill = LinearGradient(
-        stops: [.init(color: Color(hex: 0x2E2370), location: 0),
-                .init(color: Color(hex: 0x4C36B8), location: 0.6),
-                .init(color: Color(hex: 0x6A4FE0), location: 1)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-    private static let lilac = Color(hex: 0xE4DBFF)
-    private static let lilacInk = Color(hex: 0x1E1338)
-
-    /// The free reader's card: the price, and See plans on the bottom edge.
-    private var cafeCard: some View {
-        violetCard(offerLine) { lilacPill("See plans") }
-    }
-
-    /// The violet card both plans share: the fill, a lilac glow, the café cat at its table,
-    /// and a column with the title and one line at the top, `actions` on the bottom edge.
-    private func violetCard<Actions: View>(_ line: String,
-                                           @ViewBuilder actions: () -> Actions) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        let cat: CGFloat = isPhone ? 136 : 118
-        return ZStack(alignment: .bottomTrailing) {
-            Self.cafeFill
-            Circle()
-                .fill(RadialGradient(colors: [Self.lilac.opacity(0.35), Self.lilac.opacity(0)],
-                                     center: .center, startRadius: 0, endRadius: 100))
-                .frame(width: 200, height: 200)
-                .offset(x: 30, y: 40)
-            Image(.catCafe)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: cat)
-                .offset(x: 4, y: 10)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("One Word Premium")
-                    .font(doodle.face(15, .bold))
-                    .minimumScaleFactor(0.8)
-                Text(line)
-                    .font(.system(size: 11))
-                    .opacity(0.75)
-                Spacer(minLength: 14)
-                actions()
-                    .padding(8)
-            }
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .padding(.top,24)
-            .padding(.bottom,24)
-            .padding(.all,8)
-            // The cat's left side is mostly air, so the text may run a little into it.
-            .padding(.trailing, cat - 36)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            
-        }
-        // Fixed, so the Spacer has a height to fill and the actions sit on the bottom edge.
-        // Every font in the card is a fixed size, so nothing grows past it.
-        .frame(height: isPhone ? 176 : 150)
-        .clipShape(shape)
-        .contentShape(shape)
-        .shadow(color: Color(hex: 0x2E2370).opacity(0.45), radius: 15, y: 12)
-    }
-
-    private func lilacPill(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(Self.lilacInk)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Self.lilac, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-    }
-
-    /// The card's one line. A phone has room beside the cat for the price alone.
-    private var offerLine: String {
-        guard let price = fromPrice else { return "Every dictionary, and each new one" }
-        return isPhone ? "From \(price) a month" : "Every dictionary \u{00B7} from \(price) a month"
-    }
-
-    /// The cheapest way in, as the App Store prices it here: Yearly as a month.
-    private var fromPrice: String? {
-        if let yearly = premium.products[Premium.yearlyID] { return PaywallView.perMonth(yearly) }
-        return premium.products[Premium.monthlyID]?.displayPrice
-    }
-
-    private func restoreButton(_ t: Theme) -> some View {
-        Button("Restore purchase") { Task { await premium.restore() } }
-            .buttonStyle(.plain)
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(t.accent)
-            .frame(minHeight: isPhone ? 44 : 28)
-            .disabled(premium.phase == .purchasing)
-    }
-
-    /// An owner's plan: the same violet card, now saying what you have and when it
-    /// renews, with Manage (subscriptions) and "What's included", which unfolds the perks
-    /// (PaywallView.perks — mock for now) under the card.
-    private func premiumCard(_ t: Theme) -> some View {
-        let name = PaywallView.name(premium.plan ?? Premium.productID)
-        return section("Plan", t) {
-            VStack(alignment: .leading, spacing: 14) {
-                violetCard("\(name) \u{00B7} \(renewal)") {
-                    HStack(spacing: 14) {
-                        if premium.subscribed {
-                            Button { manage() } label: {
-                                lilacPill("Manage")
-                                    // A thumb-sized target around the small pill.
-                                    .frame(minHeight: isPhone ? 44 : 28)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Manage subscription")
-                        }
-                        includedButton
-                    }
-                }
-                if perksShown {
-                    VStack(alignment: .leading, spacing: 9) {
-                        ForEach(PaywallView.perks, id: \.self) { perk in
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .heavy))
-                                    .foregroundStyle(Self.lilac)
-                                    .padding(.top, 2)
-                                    .accessibilityHidden(true)
-                                Text(perk)
-                                    .font(.system(size: 14))
-                                    .foregroundStyle(t.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
-        }
-    }
-
-    /// "Renews 12 Nov 2027", "Ends …" once cancelled, or Lifetime's "Yours for good".
-    private var renewal: String {
-        guard premium.subscribed else { return "Yours for good" }
-        guard let end = premium.periodEnd else { return "Renews until you cancel" }
-        let day = end.formatted(.dateTime.day().month(.abbreviated).year())
-        return premium.willRenew ? "Renews \(day)" : "Ends \(day)"
-    }
-
-    private var includedButton: some View {
-        Button { withAnimation(.snappy) { perksShown.toggle() } } label: {
-            HStack(spacing: 5) {
-                Text("What\u{2019}s included")
-                    .font(.system(size: 12, weight: .semibold))
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .bold))
-                    .rotationEffect(.degrees(perksShown ? 90 : 0))
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(.white.opacity(0.85))
-            .frame(minHeight: isPhone ? 44 : 28)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityValue(perksShown ? "Expanded" : "Collapsed")
-    }
-
-    private func manage() {
-        #if os(iOS)
-        managing = true
-        #else
-        // ponytail: the account page Apple documents for subscriptions; showManageSubscriptions is iOS-only.
-        openURL(URL(string: "https://apps.apple.com/account/subscriptions")!)
-        #endif
-    }
-
     // MARK: - Learned, settings & sign out
 
     /// Learned pushes a list, Settings switches pane. Settings is off the sidebar
@@ -728,17 +484,6 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
             }
 
-            if isPhone {
-                // Bookmarks has no tab on a phone (RootView.tabOrder), so it gets a row here.
-                NavigationLink { WordListView(wordbook: .saved) } label: {
-                    row(t, "Bookmarks") {
-                        GlyphIcon(.bookmarks, size: 15).foregroundStyle(t.muted)
-                    }
-                }
-                .buttonStyle(.plain)
-                separator(t)
-            }
-
             Button { pane = .settings } label: {
                 row(t, "Settings") {
                     GlyphIcon(.settings, size: 15)
@@ -748,11 +493,6 @@ struct ProfileView: View {
             .buttonStyle(.plain)
         }
         .background { if isPhone { ProfileCard(t: t) } }
-    }
-
-    /// The rule between two rows of the phone's card, inset past the icon column.
-    private func separator(_ t: Theme) -> some View {
-        Rectangle().fill(t.hairline).frame(height: 1).padding(.leading, 42)
     }
 
     private func row<Icon: View>(_ t: Theme, _ title: String,
@@ -885,8 +625,6 @@ struct AvatarFace: View {
     let photo: Data?
     let size: CGFloat
     let muted: Color
-    /// The head without its own circle, for a face the sky ring already frames.
-    var ringed = false
 
     var body: some View {
         Group {
@@ -934,8 +672,8 @@ struct AvatarFace: View {
 
     /// The generic head, for a face with no picture behind it yet.
     private var head: some View {
-        Image(systemName: ringed ? "person.fill" : "person.crop.circle")
-            .font(.system(size: size * (ringed ? 0.42 : 0.8)))
+        Image(systemName: "person.crop.circle")
+            .font(.system(size: size * 0.8))
             .foregroundStyle(muted)
     }
 }
@@ -999,22 +737,5 @@ struct LearnedSeal: View {
 #Preview {
     NavigationStack { ProfileView(pane: .constant(.profile)) }
         .environment(AuthViewModel())
-        .environment(PremiumViewModel())
         .frame(width: 780, height: 720)
-}
-
-/// An owner's face wears a ring of Premium's sky, a hair off the photo.
-private struct SkyRing: ViewModifier {
-    let on: Bool
-    @Environment(\.colorScheme) private var scheme
-
-    func body(content: Content) -> some View {
-        if on {
-            content
-                .padding(4)
-                .overlay(Circle().strokeBorder(Theme.skyMark(scheme), lineWidth: 2.5))
-        } else {
-            content
-        }
-    }
 }

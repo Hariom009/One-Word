@@ -111,60 +111,24 @@ Rules that have already cost something:
 - The type is still called `DoodleTheme` though it now carries the appearance. Known
   misnomer; a rename touches every pane for no behaviour.
 
-## Premium — where the lock lives
+## Which dictionaries show
 
-Everyday English (and Bookmarks) is free; every other dictionary unlocks with Premium:
-a lifetime non-consumable, or a yearly or monthly auto-renewable subscription (one group).
-Plan: `Docs/02_Plan/Resolved/PREMIUM_PLAN_RESOLVED.md`.
+Nothing is sold: there is no paywall, no purchase and no locked book. The one gate is
+`Shared/Shelves.json`, a true/false per dictionary, read by `Shelves.swift` in both targets.
 
-- **The App Store's Apple ID is the identity — no sign-in.** `PremiumViewModel.refresh()`
-  counts any verified, unrevoked entitlement for an id in `Premium.productIDs`; purchases
-  carry no `appAccountToken`. StoreKit already shares entitlements across every Mac and
-  iPhone on that Apple ID (one bundle id, so Universal Purchase), and lists a subscription
-  in `currentEntitlements` only while it's active — no expiry dates are checked here.
-  Premium never reads `AuthViewModel`; it loads at launch whatever `Features.accounts` says.
-- **Local testing:** `StoreKit/OneWord.storekit` (the OneWord scheme's Run action) holds all
-  three products. The paywall (`Views/PaywallView.swift`) sells all three; `UnlockButton`
-  elsewhere sells lifetime.
-- **The rule is `Shared/Premium.swift`**, `nonisolated` so the widget can read it off-main:
-  `free`, `allows(_:)`, `resolve(_:)`, and the flag mirrored into the App Group.
-- **`Premium.set(unlocked:)` is its only writer**, called only by `PremiumViewModel` (the one
-  StoreKit owner, held at the app root). Losing Premium also walks a locked `dictionaryID`
-  back to `"words"`, so every raw `@AppStorage("dictionaryID")` reader stays right untouched.
-- **Views read `premium.allows(_:)` from the environment, never `Premium.isUnlocked`** — that
-  is a `UserDefaults` read Observation can't see; a view reading it misses the purchase.
-- **The gates, one per route:** the shelf (`DictionaryShelf.pick`, the pick's only writer —
-  a locked book stays on the shelf, neither turned nor picked); the widget (`WidgetDictionary.resource`, its
-  only dictionary read); search rows (no Hindi gloss for a locked hit); `WordDetail`, where
-  every full-view route ends (headword + `PremiumBar`, no bookmark, not counted as learned);
-  and Practice (`RootView.detail` shows the plans in its place, and the sidebar's selection
-  binding sends a locked Practice click to them).
+- **A new or newly shown book also needs a case in `WidgetDictionary`** (`WordWidget.swift`),
+  which mirrors the shelves by hand. `tools/check_shelves.sh` fails when one is missing.
+  Cats & Dogs and Picture Book are app-only on purpose.
+- **A hidden pick falls back to Everyday English**, in `OneWordApp.init` and in
+  `WidgetDictionary.resource`. Every raw `@AppStorage("dictionaryID")` reader relies on that.
 - **Never gate `WordProvider`.** It feeds search, the shelf's entry counts and warm-up.
-- **Where it's sold:** `PremiumBar` inline (under the shelf, first in Settings, in place of a
-  locked entry) and `PremiumView`, the Free-vs-Premium plans pane, reached from the FREE /
-  PREMIUM `PlanTag` in the sidebar's corner. Once Premium is owned that pane stops selling and
-  lists what it opened instead. Both buy through `UnlockButton`, and read what's in
-  the way from `PremiumViewModel.problem`, so they can't say different things.
-- **The paywall** (`PaywallView`) is reached from Profile's Buy pill: its own `Window` on the
-  Mac (a scene of its own — `OneWordApp` injects `PremiumViewModel` there too), a sheet on
-  iPhone and iPad. Monthly/Yearly share one card with a toggle; Lifetime has its own. It
-  draws on the Cat light page whatever the appearance.
-- **`PremiumViewModel.celebrations` is the celebration signal** — bumped only by a completed
-  purchase or by a Restore that unlocked, never by launch or `Transaction.updates`. The
-  paywall keys its confetti, haptic and announcement on it, at its root.
-- **Owners see Profile's gold card** instead of the plans; `PaywallView.perks` is the one
-  list both it and the paywall read (mock copy until real Premium features are flagged).
-- A new sheet or pane that shows a word or the shelf inherits the environment. An AppKit-hosted
-  view (`NSHostingView`, like the capture HUD) does **not** — inject `PremiumViewModel` there.
 
 ## Sync — bookmarks and learned words over iCloud
 
 Bookmarks and learned words follow the reader between Mac and iPhone with no sign-in: the
 device's iCloud account is the identity. `Models/CloudSync.swift`, app target only.
-**Free for everyone** — `CloudSync.start()` never checks Premium; keep it that way.
 
-- **The App Group stays the truth; iCloud key-value storage is a mirror**, as Premium mirrors
-  StoreKit. The widget never touches iCloud and needs no change.
+- **The App Group stays the truth; iCloud key-value storage is a mirror.** The widget never touches iCloud and needs no change.
 - **One move, `CloudSync.sync()`, for every trigger** — launch, `SavedWords.didChange` /
   `LearnedWords.didChange`, and iCloud's `didChangeExternallyNotification`: merge both sides,
   write only the side that differs, then post `didChange` if local moved. Merge is
@@ -191,19 +155,18 @@ date→word mapping (boundaries: day rollover, list wrap-around) without WidgetK
 
 ```
 OneWord/                        app target
-  OneWordApp.swift              @main — main window, the Mac's Premium window, app-active refresh
+  OneWordApp.swift              @main — main window, app-active refresh
   WordCapture.swift             AppKit glue: NSServices "Save to One Word" + HUD
   WordRefreshShortcut.swift     AppKit bridge: Home's Mac double-space refresh
   Views/                        SwiftUI only. No data loading, no persistence.
     RootView, PaneHeader, HomeView, HistoryView, WordDetail, WordListView,
-    LearnedListView, ProfileView, SettingsView, DictionaryPicker, MonthCalendar,
-    PremiumBar (+ UnlockButton), PremiumView (+ PlanTag), PaywallView
+    LearnedListView, ProfileView, SettingsView, DictionaryPicker, MonthCalendar
   ViewModels/                   @Observable. No view types. The unit-testable seam.
-    WordViewModel, WordListViewModel, ProfileViewModel, PremiumViewModel
+    WordViewModel, WordListViewModel, ProfileViewModel
   Models/                       App-only model + state. No SwiftUI.
     Wordbook, Appearance, LearnedWords, RelatedWords, CloudSync
   Shared/                       MEMBER OF BOTH TARGETS — app + widget
-    Word, WordProvider, WordSelectionStore, SavedWords, Theme, AppGroup, Premium, *.json
+    Word, WordProvider, WordSelectionStore, SavedWords, Theme, AppGroup, Shelves, *.json
   Assets.xcassets/
 
 OneWordWidget/                  widget target

@@ -41,16 +41,19 @@ enum Check {
             return index.nearest(to: word).map(\.term)
         }
 
-        // 2. Known pairs still rank in the top three — melancholy → wistful is the
+        // 2. Known pairs still rank in the top three — gloomy → sombre is the
         //    semantic regression pin. The startup check is the proof multi-word
         //    terms work at all (they have no word vector of their own): the query
         //    AND at least one result must be multi-word. Measured top-3 under the
-        //    canonical tokenizer: tech lead, lifestyle business, maker time.
-        precondition(nearest("emotions", "melancholy").contains("wistful"),
-                     "melancholy no longer finds wistful")
-        let tenX = nearest("startup", "10x engineer")
-        precondition(!tenX.isEmpty && tenX.contains { $0.contains(" ") },
-                     "10x engineer found \(tenX)")
+        //    canonical tokenizer: change of control, retention grant, secondary.
+        //    Both pins were re-picked when the books were trimmed to 500 (the old
+        //    ones, melancholy → wistful and 10x engineer, were cut): a pinned term
+        //    leaving its book fails here by name, so pick a survivor and re-measure.
+        precondition(nearest("emotions", "gloomy").contains("sombre"),
+                     "gloomy no longer finds sombre")
+        let vesting = nearest("startup", "accelerated vesting")
+        precondition(!vesting.isEmpty && vesting.contains { $0.contains(" ") },
+                     "accelerated vesting found \(vesting)")
 
         // 3. The small books return REAL results — not []. A short book has the
         //    thinnest candidate pool, so it fails first on a floor mistune or a

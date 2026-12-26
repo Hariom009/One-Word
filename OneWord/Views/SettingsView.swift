@@ -35,8 +35,6 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var scheme
     /// The doodle switches and Midnight, as the app root resolved them.
     @Environment(\.doodle) private var doodle
-    /// Premium's section, and the fluency goal, which only the German shelf feeds.
-    @Environment(PremiumViewModel.self) private var premium
 
     /// The written-complaint half of Feedback. Owned here so an unsent draft
     /// survives closing the sheet — it does not survive leaving the pane, which
@@ -50,22 +48,6 @@ struct SettingsView: View {
         let t = Theme.of(scheme, doodle)
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
-                // First, because it's the one thing here that isn't a preference. The bar
-                // carries Restore Purchase, which App Review needs reachable.
-                if Features.premium { section("Premium", t) {
-                    if premium.isUnlocked {
-                        card(t) {
-                            row("All dictionaries unlocked", "Every shelf is yours, for good.", t) {
-                                Image(systemName: "checkmark.seal")
-                                    .font(.system(size: 14))
-                                    .foregroundStyle(t.muted)
-                            }
-                        }
-                    } else {
-                        PremiumBar()
-                    }
-                } }
-
                 section("Appearance", t,
                         note: "The app only \u{2014} the widget follows the system's own light or dark.") {
                     // A grid, not a row: a further tile — or a narrow window — wraps
@@ -162,9 +144,9 @@ struct SettingsView: View {
                     }
                 } }
 
-                // Only the German shelf counts toward the goal, so it waits for German to
-                // unlock. The switch keeps its value, and comes back as you left it.
-                if premium.allows(Wordbook.german.id) {
+                // Only the German shelf counts toward the goal, so it waits for that shelf
+                // to show. The switch keeps its value, and comes back as you left it.
+                if Shelves.isVisible(Wordbook.german.id) {
                     section("Progress", t) {
                         card(t) {
                             row("Fluency goal",
@@ -435,12 +417,11 @@ private struct AppearanceTile: View {
         switch mode {
         case .system:   HStack(spacing: 0) { page(.light, as: .system); page(.dark, as: .system) }
         case .midnight: page(.midnight, as: .midnight)
-        case .umber:    page(.umber, as: .umber)
         }
     }
 
     /// Each page in the face it would really get: Midnight's in the sans, the rest
-    /// in the serif or the marker — not all four in whichever face is on right now.
+    /// in the serif or the marker — not all three in whichever face is on right now.
     private func page(_ t: Theme, as mode: Appearance) -> some View {
         var look = doodle
         look.appearance = mode
@@ -469,5 +450,4 @@ private struct AppearanceTile: View {
 
 #Preview {
     NavigationStack { SettingsView() }
-        .environment(PremiumViewModel())
 }
