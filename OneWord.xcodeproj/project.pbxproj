@@ -88,6 +88,7 @@
 		BFCC5B563011545500C0FE1F /* One Word.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "One Word.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5CF289F3457ECA946401C67 /* WordSelectionStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WordSelectionStore.swift; path = OneWord/Shared/WordSelectionStore.swift; sourceTree = "<group>"; };
 		D9090519E3AF740D8B3721FE /* Word.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Word.swift; path = OneWord/Shared/Word.swift; sourceTree = "<group>"; };
+		01D5C4000000000000000001 /* OldSchool Notes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "OldSchool Notes.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -109,6 +110,11 @@
 			path = OneWord;
 			sourceTree = "<group>";
 		};
+		01D5C4000000000000000002 /* OldSchoolNotes */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OldSchoolNotes;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -126,6 +132,13 @@
 				AA0000010000000000000002 /* FirebaseCore in Frameworks */,
 				BF55F958304C3B97002F26FD /* FirebaseAuth in Frameworks */,
 				AA0000010000000000000005 /* GoogleSignIn in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		01D5C4000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -174,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				BFCC5B583011545500C0FE1F /* OneWord */,
+				01D5C4000000000000000002 /* OldSchoolNotes */,
 				BFCC5B573011545500C0FE1F /* Products */,
 				B55108BFDE6446D4995E3CA3 /* OneWordWidget */,
 				660DA6AB7808D2D0208B1301 /* SharedRefs */,
@@ -185,6 +199,7 @@
 			children = (
 				BFCC5B563011545500C0FE1F /* One Word.app */,
 				976D178E0321C571C1805FED /* OneWordWidget.appex */,
+				01D5C4000000000000000001 /* OldSchool Notes.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -236,6 +251,26 @@
 			productReference = BFCC5B563011545500C0FE1F /* One Word.app */;
 			productType = "com.apple.product-type.application";
 		};
+		01D5C4000000000000000003 /* OldSchoolNotes */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01D5C4000000000000000007 /* Build configuration list for PBXNativeTarget "OldSchoolNotes" */;
+			buildPhases = (
+				01D5C4000000000000000004 /* Sources */,
+				01D5C4000000000000000005 /* Frameworks */,
+				01D5C4000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				01D5C4000000000000000002 /* OldSchoolNotes */,
+			);
+			name = OldSchoolNotes;
+			productName = OldSchoolNotes;
+			productReference = 01D5C4000000000000000001 /* OldSchool Notes.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -271,6 +306,7 @@
 			targets = (
 				BFCC5B553011545500C0FE1F /* OneWord */,
 				3B7087291233EA5B1DE5FC7A /* OneWordWidget */,
+				01D5C4000000000000000003 /* OldSchoolNotes */,
 			);
 		};
 /* End PBXProject section */
@@ -302,6 +338,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		01D5C4000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -325,6 +368,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BFCC5B523011545500C0FE1F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		01D5C4000000000000000004 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -630,6 +680,58 @@
 			};
 			name = Release;
 		};
+		01D5C4000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hariom.swift.oldschoolnotes;
+				PRODUCT_NAME = "OldSchool Notes";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		01D5C4000000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hariom.swift.oldschoolnotes;
+				PRODUCT_NAME = "OldSchool Notes";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -656,6 +758,15 @@
 			buildConfigurations = (
 				1A646EB0B06C7F570AD661CC /* Release */,
 				6E4058E4C6D2A02EC4912792 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		01D5C4000000000000000007 /* Build configuration list for PBXNativeTarget "OldSchoolNotes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01D5C4000000000000000008 /* Debug */,
+				01D5C4000000000000000009 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
