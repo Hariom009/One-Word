@@ -3,7 +3,7 @@
 //  OneWord
 //
 //  Who you are: your face and name, what you've collected, and the details behind
-//  the account. The ways in to the Learned log and to Settings live here too
+//  the account. The ways in to your tickets (Words met) and to Settings live here too
 //  (rather than in the sidebar), and so does signing out.
 //
 //  Only ever reached signed in — RootView gates the whole shell behind SignInView —
@@ -70,6 +70,7 @@ struct ProfileView: View {
                 header(t)
                 if editing { picture(t) }
                 stats(t)
+                if model.rounds > 0 { proven(t) }
                 // Only the German shelf feeds the goal, so it waits for that shelf to show.
                 if fluencyGoal && Shelves.isVisible(Wordbook.german.id) { goal(t) }
                 details(t)
@@ -90,6 +91,12 @@ struct ProfileView: View {
             model.refresh()
         }
         .onReceive(NotificationCenter.default.publisher(for: LearnedWords.didChange)) { _ in
+            model.refresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Recalls.didChange)) { _ in
+            model.refresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: RoundLog.didChange)) { _ in
             model.refresh()
         }
         .task { model.refresh() }
@@ -214,17 +221,32 @@ struct ProfileView: View {
             if isPhone { Rectangle().fill(t.hairline).frame(width: 1).padding(.vertical, 16) }
 
             NavigationLink {
-                LearnedListView()
+                CollectionView()
             } label: {
-                stat(t, model.learned, model.learned == 1 ? "word learned" : "words learned") {
+                stat(t, model.learned, model.learned == 1 ? "word met" : "words met") {
                     LearnedSeal(size: 14)
                 }
             }
             .buttonStyle(.plain)
-            .help("Show the words you've learned")
+            .help("Show the words you've met")
         }
         .fixedSize(horizontal: false, vertical: true)   // so the rule spans the card
         .background { if isPhone { ProfileCard(t: t) } }
+    }
+
+    /// What the rounds have shown you know, as opposed to what you've read above.
+    private func proven(_ t: Theme) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(model.yours == 1 ? "1 word is yours" : "\(model.yours.formatted()) words are yours")
+                .font(doodle.face(20))
+                .foregroundStyle(t.ink)
+            Text("A word is yours once you get it right again days later. "
+                 + "\(model.known.formatted()) on the way, \(model.rounds.formatted()) \(model.rounds == 1 ? "round" : "rounds") played.")
+                .font(.system(size: 12))
+                .foregroundStyle(t.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// How far through the 3,000-word mark you are, shown only if you asked for it
@@ -468,21 +490,21 @@ struct ProfileView: View {
 
     // MARK: - Learned, settings & sign out
 
-    /// Learned pushes a list, Settings switches pane. Settings is off the sidebar
-    /// now, so this row is the way in. On a phone Learned lives only in the stats
-    /// above, so its row is left off here.
+    /// Words met pushes the ticket collection, Settings switches pane. Settings is off
+    /// the sidebar now, so this row is the way in.
     private func rows(_ t: Theme) -> some View {
         // Separate tiles on the Mac; one card with inset rules on a phone, the way
         // a phone groups a short list of ways onward.
         VStack(spacing: isPhone ? 0 : 8) {
-            if !isPhone {
-                NavigationLink {
-                    LearnedListView()
-                } label: {
-                    row(t, "Learned") { LearnedSeal(size: 16) }
+            NavigationLink {
+                CollectionView()
+            } label: {
+                row(t, "Words met") {
+                    Image(systemName: "ticket").font(.system(size: 14)).foregroundStyle(t.muted)
                 }
-                .buttonStyle(.plain)
             }
+            .buttonStyle(.plain)
+            if isPhone { Rectangle().fill(t.hairline).frame(height: 1).padding(.leading, 16) }
 
             Button { pane = .settings } label: {
                 row(t, "Settings") {

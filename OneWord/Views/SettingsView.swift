@@ -30,6 +30,10 @@ struct SettingsView: View {
     @AppStorage("practiceEnabled") private var practiceEnabled = true
     @AppStorage("practiceLanguage") private var practiceLanguage = "de"
     @AppStorage("practiceAutoSpeak") private var practiceAutoSpeak = false
+    @AppStorage(Reminder.enabledKey) private var reminderOn = false
+    @AppStorage(Reminder.minuteKey) private var reminderMinute = Reminder.defaultMinute
+    /// The system said no. Only its own settings can undo that, so say so.
+    @State private var reminderRefused = false
     /// App-only: the profile shows the goal, the widget never does.
     @AppStorage("fluencyGoal") private var fluencyGoal = false
     @Environment(\.colorScheme) private var scheme
@@ -101,6 +105,27 @@ struct SettingsView: View {
                     .tint(t.accent)
                     .onChange(of: showHindi) { WidgetCenter.shared.reloadAllTimelines() }
                     .onChange(of: showExample) { WidgetCenter.shared.reloadAllTimelines() }
+                }
+
+                section("Daily reminder", t,
+                        note: reminderRefused
+                            ? "Notifications are off for One Word. Allow them in your device\u{2019}s settings first."
+                            : "One a day at most.") {
+                    card(t) {
+                        row("Today\u{2019}s word", "Sends the word and its meaning as a notification.", t) {
+                            Toggle("Daily reminder", isOn: reminder)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                                .tint(t.accent)
+                        }
+                        if reminderOn {
+                            rule(t)
+                            row("Time", "When it arrives.", t) {
+                                DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                                    .labelsHidden()
+                            }
+                        }
+                    }
                 }
 
                 if isPhone { section("Synonyms", t) {
@@ -245,6 +270,35 @@ struct SettingsView: View {
     private func openMail() {
         guard let url = FeedbackViewModel.mailtoURL else { mailFailed = true; return }
         openURL(url) { accepted in mailFailed = !accepted }
+    }
+
+    /// Turning it on asks the system first, and stays off if the answer is no.
+    private var reminder: Binding<Bool> {
+        Binding { reminderOn } set: { on in
+            reminderRefused = false
+            guard on else {
+                reminderOn = false
+                Reminder.reschedule()
+                return
+            }
+            Task {
+                reminderOn = await Reminder.allow()
+                reminderRefused = !reminderOn
+                Reminder.reschedule()
+            }
+        }
+    }
+
+    /// Minutes after midnight, as the time picker wants it.
+    private var reminderTime: Binding<Date> {
+        let calendar = Calendar.current
+        return Binding {
+            calendar.date(bySettingHour: reminderMinute / 60, minute: reminderMinute % 60, second: 0, of: .now) ?? .now
+        } set: {
+            let at = calendar.dateComponents([.hour, .minute], from: $0)
+            reminderMinute = (at.hour ?? 9) * 60 + (at.minute ?? 0)
+            Reminder.reschedule()
+        }
     }
 
     // MARK: - Pieces

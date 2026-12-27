@@ -5,7 +5,7 @@
 //  A selectable dictionary (word set). Add an entry to `catalogue` plus its bundled
 //  `<id>.json` and a `true` for it in Shelves.json, and it shows up in the picker. Named `Wordbook`
 //  to avoid clashing with Swift's `Dictionary`.
-//  ponytail: covers are the only colored surface — the reading UI stays monochrome.
+//  ponytail: covers, and the tickets in Words met, are the only colored surfaces — the reading UI stays monochrome.
 //  `cover` is the cloth colour sampled off each painted cover; `isLight` picks the lettering.
 //
 

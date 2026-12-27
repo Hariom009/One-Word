@@ -36,6 +36,11 @@ enum LearnedWords {
 
     private static let key = "learnedWords"
 
+    /// The shelf for words you put in yourself, off a photo. Not a dictionary: no
+    /// `added.json` exists, so never hand this id to WordProvider. Riding in the same
+    /// log is what gives these words iCloud sync (CloudSync) for nothing.
+    static let added = "added"
+
     /// dictionary id → (term → when you first saw it). Keyed by term, so re-reading
     /// a word is free and the count stays honest.
     // ponytail: one JSON blob in the App Group, same shape as SavedWords. Short
@@ -82,26 +87,46 @@ enum LearnedWords {
     static func count(in dictionaryID: String) -> Int { all[dictionaryID]?.count ?? 0 }
 
     /// The reading log, newest first: every sighting resolved back to a full word
-    /// out of the shelf it was read in. Only the dictionaries you've actually
+    /// out of the shelf it was read in. A word you added is only its term here —
+    /// `entry(for:)` finds its meaning when it's opened. Only the dictionaries you've actually
     /// opened get decoded, and WordProvider caches each one, so this is usually
     /// one or two lists rather than all ten.
     static var log: [LearnedWord] {
         // A shelf that has since been removed would fatalError in WordProvider.
         // The catalogue, not just the visible shelves: words already read stay in the log.
         let shelves = Set(Wordbook.catalogue.map(\.id))
-        return all
+        let everything = all
+        let read = everything
             .filter { shelves.contains($0.key) }
             .flatMap { id, terms in
                 WordProvider(resource: id).allWords.compactMap { word in
                     terms[word.term].map { LearnedWord(word: word, shelf: id, seenAt: $0) }
                 }
             }
-            .sorted { $0.seenAt > $1.seenAt }
+        let mine = everything[added, default: [:]].map { term, at in
+            LearnedWord(word: bare(term), shelf: added, seenAt: at)
+        }
+        return (read + mine).sorted { $0.seenAt > $1.seenAt }
     }
 
-    /// Across every dictionary. A word met in two dictionaries counts in both —
-    /// they're separate shelves and the per-shelf numbers have to add up.
-    static var total: Int { all.values.reduce(0) { $0 + $1.count } }
+    /// Collect a word off a photo. The term is all there is to keep.
+    static func add(_ term: String) { record(bare(term), in: added) }
+
+    /// The entry a ticket opens. A word you added is looked up now rather than in
+    /// `log`, which would search 12k words for every one of them on every change.
+    static func entry(for ticket: LearnedWord) -> Word {
+        guard ticket.shelf == added else { return ticket.word }
+        return SavedWords.lookUp(ticket.word.term)
+            ?? bare(ticket.word.term, definition: "This word isn\u{2019}t in your dictionaries yet.")
+    }
+
+    private static func bare(_ term: String, definition: String = "") -> Word {
+        Word(term: term, partOfSpeech: "", hindi: "", definition: definition, example: "")
+    }
+
+    /// Different words, across every shelf — what the collection holds, where a word
+    /// met in two dictionaries is still one ticket.
+    static var total: Int { Set(all.values.flatMap(\.keys)).count }
 
     /// The mark the fluency goal counts toward: the ~3,000 German words experts
     /// put at roughly 95% of everyday speech. Measured against the German shelf

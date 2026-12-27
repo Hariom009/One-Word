@@ -2,7 +2,7 @@
 //  CloudSync.swift
 //  OneWord
 //
-//  Bookmarks and learned words follow the reader between Mac and iPhone through
+//  Bookmarks, learned words and what you've answered follow the reader between Mac and iPhone through
 //  iCloud key-value storage — the device's iCloud account is the identity, so
 //  there is nothing to sign in to. The App Group stays the source of truth (the
 //  widget reads it); iCloud is a mirror.
@@ -54,6 +54,20 @@ enum CloudSync {
             removed: removed.filter { !keptTerms.contains($0.key) })
     }
 
+    /// Per word, the latest answer wins; at the same instant, the further-along state.
+    static func merge(_ a: [String: [String: Recall]], _ b: [String: [String: Recall]]) -> [String: [String: Recall]] {
+        a.merging(b) {
+            $0.merging($1) { ($0.at, $0.state.rawValue) >= ($1.at, $1.state.rawValue) ? $0 : $1 }
+        }
+    }
+
+    /// Per round, the device that got further. The same round finished on both keeps the
+    /// better score, then settles on the dots alone, so both devices pick the same one.
+    static func merge(_ a: [Int: [Bool]], _ b: [Int: [Bool]]) -> [Int: [Bool]] {
+        let rank = { (m: [Bool]) in (m.count, m.count { $0 }, m.map { $0 ? "1" : "0" }.joined()) }
+        return a.merging(b) { rank($0) >= rank($1) ? $0 : $1 }
+    }
+
     // MARK: - Wiring
 
     /// Posted when a sync pulls in what the other device changed — SyncToast's cue.
@@ -65,11 +79,14 @@ enum CloudSync {
     private static let store = NSUbiquitousKeyValueStore.default
     private static let bookmarksKey = "bookmarks"
     private static let learnedKey = "learned"
+    private static let recallsKey = "recalls"
+    private static let roundsKey = "rounds"
 
     /// Once, from the App's init.
     static func start() {
         for name in [NSUbiquitousKeyValueStore.didChangeExternallyNotification,
-                     SavedWords.didChange, LearnedWords.didChange] {
+                     SavedWords.didChange, LearnedWords.didChange,
+                     Recalls.didChange, RoundLog.didChange] {
             // iCloud posts off-main; queue: .main hops back.
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
                 MainActor.assumeIsolated { sync() }
@@ -88,6 +105,14 @@ enum CloudSync {
         let cloudLearned: [String: [String: Date]]? = read(learnedKey)
         let learned = merge(localLearned, cloudLearned ?? [:])
 
+        let localRecalls = Recalls.all
+        let cloudRecalls: [String: [String: Recall]]? = read(recallsKey)
+        let recalls = merge(localRecalls, cloudRecalls ?? [:])
+
+        let localRounds = RoundLog.all
+        let cloudRounds: [Int: [Bool]]? = read(roundsKey)
+        let rounds = merge(localRounds, cloudRounds ?? [:])
+
         if bookmarks != localBookmarks {
             SavedWords.all = bookmarks.saved
             SavedWords.removed = bookmarks.removed
@@ -95,6 +120,10 @@ enum CloudSync {
         if bookmarks != cloudBookmarks { write(bookmarks, bookmarksKey) }
         if learned != localLearned { LearnedWords.all = learned }
         if learned != cloudLearned { write(learned, learnedKey) }
+        if recalls != localRecalls { Recalls.all = recalls }
+        if recalls != cloudRecalls { write(recalls, recallsKey) }
+        if rounds != localRounds { RoundLog.all = rounds }
+        if rounds != cloudRounds { write(rounds, roundsKey) }
 
         // Last, so the views — and this file's own observer — re-read both sides agreeing.
         let pulledBookmarks = bookmarks.saved != localBookmarks.saved
@@ -105,9 +134,15 @@ enum CloudSync {
         if pulledLearned {
             NotificationCenter.default.post(name: LearnedWords.didChange, object: nil)
         }
+        if recalls != localRecalls {
+            NotificationCenter.default.post(name: Recalls.didChange, object: nil)
+        }
+        if rounds != localRounds {
+            NotificationCenter.default.post(name: RoundLog.didChange, object: nil)
+        }
         // Only what came DOWN is announced: a push follows every bookmark and every
         // new word read, and a toast on each would be noise.
-        if pulledBookmarks || pulledLearned {
+        if pulledBookmarks || pulledLearned || recalls != localRecalls || rounds != localRounds {
             pulls += 1
             NotificationCenter.default.post(name: didSync, object: nil)
         }

@@ -72,7 +72,7 @@ struct WordListView: View {
                 emptyState(t)
             } else {
                 List(results) { hit in
-                    // Same swell as the Learned pane, hover held by the row — see HoverSwell.
+                    // Hover held by the row — see HoverSwell.
                     HoverSwell { scale in
                         // The shelf travels with the hit: a word found in Medicine
                         // while Everyday English is open must not be logged — or
@@ -280,6 +280,56 @@ struct WordListView: View {
             return "Bookmark a word from its page, or select one in any app and choose Services \u{25B8} Save to One Word. Either way it lands here."
         }
         return "You're searching \(wordbook?.shortName ?? "") \u{2014} \(model.count) words."
+    }
+}
+
+/// A list row that swells under the pointer, holding its own hover. Held by the
+/// list instead, every row a scroll slid under the pointer re-ran the pane's body
+/// and re-diffed every row — 12k of them in Everyday English — which is what made
+/// scrolling lag. Per row, an exit landing after the next row's enter can't clear
+/// the wrong one either.
+struct HoverSwell<Content: View>: View {
+    @ViewBuilder let content: (CGFloat) -> Content
+    @State private var hovered = false
+
+    var body: some View {
+        content(hovered ? 1.85 : 1)
+            .onHover { hovered = $0 }
+            // A row recycled off-screen mid-swell may never hear its exit.
+            .onDisappear { hovered = false }
+    }
+}
+
+/// A list row's word, swelling under the pointer — Search and Bookmarks.
+/// The type size itself tweens, not a `scaleEffect`: macOS draws a scaled Text at
+/// its resting size and stretches that bitmap, which went blurry at 1.85x.
+///
+/// Size only, never layout: the live word draws in an overlay on a resting-size
+/// stand-in. A `List` re-lays-out on any height change and jumps rather than
+/// tweens, and the moving rows then fire fresh hover events at the pointer.
+struct SwellingTerm: View, Animatable {
+    let term: String
+    var scale: CGFloat
+    let width: CGFloat
+    @Environment(\.doodle) var doodle
+
+    var animatableData: CGFloat {
+        get { scale }
+        set { scale = newValue }
+    }
+
+    var body: some View {
+        Text(term).font(doodle.face(20)).lineLimit(1)
+            .hidden()
+            .overlay(alignment: .leading) {
+                Text(term)
+                    .font(doodle.face(20 * scale))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Truncates where the resting word would, just bigger.
+                    .frame(width: width * scale, alignment: .leading)
+            }
+            .frame(width: width, alignment: .leading)
     }
 }
 
