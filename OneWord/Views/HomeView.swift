@@ -59,7 +59,8 @@ struct HomeView: View {
                 // A phone strip can't seat the date, the chip and three buttons. The
                 // strip says "Today" and opens a calendar; the dictionary sits over the
                 // word as one quiet line, the way a dictionary page carries its running head.
-                feed(t)
+                // Read out here: inside, the feed ignores the safe area and sees no tab bar.
+                GeometryReader { safe in feed(t, foot: safe.safeAreaInsets.bottom) }
             } else {
                 page
             }
@@ -176,7 +177,7 @@ struct HomeView: View {
     /// half-swipe springs back, and all of it is interruptible — which is what makes it
     /// read as a feed rather than a button that plays an animation. Scrolling back
     /// shows the words already passed, in the order they came.
-    private func feed(_ t: Theme) -> some View {
+    private func feed(_ t: Theme, foot: CGFloat) -> some View {
         // A picked day stays put, as it did when a pull was the way on: one page, no feed.
         let slots = day == nil ? Array(0..<dayCount) : [0]
         // The page height comes from a reader that ignores the safe area, NOT from
@@ -190,7 +191,7 @@ struct HomeView: View {
                     // Keyed on the slot, never the term: a small book repeats words, and two
                     // pages carrying one id make the paging jump between them.
                     ForEach(slots, id: \.self) { slot in
-                        card(slot, t)
+                        card(slot, foot: foot)
                             .frame(height: screen.size.height)
                             // Opaque: a page is see-through below its hero, and Midnight's
                             // band — fixed behind the feed — showed in that gap as it passed.
@@ -246,10 +247,10 @@ struct HomeView: View {
     /// One page of the feed: the word, fixed to the screen, with the double tap that
     /// keeps it and the way through to its full entry. Only the page you are on counts
     /// as visible — a card built ahead of you holds its clip on the first frame.
-    private func card(_ slot: Int, _ t: Theme) -> some View {
+    private func card(_ slot: Int, foot: CGFloat) -> some View {
         let w = day == nil ? model.pageWord(slot) : model.word
         return WordDetail(word: w, embedded: true, card: true, visible: slot == feedPage,
-                          hero: true, onFullEntry: { opened = w })
+                          hero: true, onFullEntry: { opened = w }, foot: foot)
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { if model.bookmark(w) { kept += 1 } }
     }
@@ -270,11 +271,15 @@ struct HomeView: View {
                 .foregroundStyle(t.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 300)
-            Button("Back to today") { withAnimation { feedPage = 0 } }
-                .font(.system(size: 13, weight: .semibold))
-                .buttonStyle(.plain)
-                .foregroundStyle(t.accent)
-                .padding(.top, 6)
+            Button { withAnimation { feedPage = 0 } } label: {
+                Text("Back to today")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(t.accent)
+                    .fingerSized()
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 6)
+            .padding(.vertical, isTouch ? -14 : 0)   // a line of text that takes 44 to hit
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(24)
@@ -405,7 +410,8 @@ struct HomeView: View {
         return MonthCalendar(selection: selection, earliest: earliest, info: info) { _ in picking = false }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.top, 20)
-            .presentationDetents([.height(430)])
+            // Six weeks, the month's strip and Go to Today.
+            .presentationDetents([.height(460)])
             .presentationDragIndicator(.visible)
             .presentationBackground(t.background)
     }

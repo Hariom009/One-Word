@@ -181,18 +181,21 @@ struct RoundView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 20) {
-                Button("Remind me") {
+                Button {
                     Task {
                         reminderOn = await Reminder.allow()
                         reminderOffered = true
                         Reminder.reschedule()
                     }
+                } label: {
+                    Text("Remind me").fingerSized()
                 }
                 .foregroundStyle(t.ink)
-                Button("No thanks") { reminderOffered = true }
+                Button { reminderOffered = true } label: { Text("No thanks").fingerSized() }
                     .foregroundStyle(t.muted)
             }
             .buttonStyle(.plain)
+            .padding(.vertical, isTouch ? -14 : 0)
             .font(.system(size: 13, weight: .semibold))
         }
         .padding(16)

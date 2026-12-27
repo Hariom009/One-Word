@@ -59,6 +59,8 @@ struct WordDetail: View {
     var hero = false
     /// Home's phone feed: the page is capped to a screen, and this opens the rest in a sheet.
     var onFullEntry: (() -> Void)? = nil
+    /// How much of a card's foot the tab bar covers. The entry has to end above it.
+    var foot: CGFloat = 0
     /// The sheet's own close, passed only to the word a sheet opens on. Pushed
     /// related words leave it nil, so their Back pops back to that word.
     var close: (() -> Void)? = nil
@@ -107,7 +109,7 @@ struct WordDetail: View {
     /// phone feed's fixed card, so there is one editorial layout and not two that
     /// drift apart.
     @ViewBuilder
-    private func entry(_ t: Theme, related: [Word]) -> some View {
+    private func entry(_ t: Theme, related: [Word], example: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             //if showDate { dateLine(t) }
 
@@ -187,6 +189,7 @@ struct WordDetail: View {
                     // A peer of the definition, not a footnote under a rule.
                     Text(word.hindi)
                         .font(.system(size: isPhone ? 17 : 19))
+                        .lineSpacing(Self.leading)
                         .foregroundStyle(t.ink.opacity(0.92))
                         .lineLimit(card ? 2 : nil)
                         .fixedSize(horizontal: false, vertical: true)
@@ -194,6 +197,7 @@ struct WordDetail: View {
                 } else {
                     Text(word.hindi)
                         .font(.system(size: isPhone ? 20 : 25))
+                        .lineSpacing(Self.leading)
                         .foregroundStyle(t.ink.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 18)
@@ -206,6 +210,7 @@ struct WordDetail: View {
 
             Text(word.definition)
                 .font(doodle.face(hero ? (isPhone ? 17 : 18) : (isPhone ? 19 : 22)))
+                .lineSpacing(Self.leading)
                 .foregroundStyle(t.definition)
                 // Six, not three: a feed page that clips the meaning of the word it is
                 // showing has no business being a full screen. Paid for below — the entry
@@ -214,7 +219,7 @@ struct WordDetail: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, hero ? 12 : 26)
 
-            if showExample { footer(t) }
+            if example { footer(t) }
 
             if hero { heroActions(t) }
 
@@ -231,9 +236,8 @@ struct WordDetail: View {
         // A desk page has margins; a phone has a gutter.
         .padding(.horizontal, isPhone ? 20 : 56)
         .padding(.vertical, isPhone ? 20 : 44)
-        // The word lands on the hero's fade, a little above its foot — higher on a feed
-        // card, which has one screen and no scroll to spend, and still well inside the fade.
-        .padding(.top, hero ? Self.heroHeight - (isPhone ? (card ? 196 : 148) : 154) : 0)
+        // The word lands on the hero's fade, a little above its foot.
+        .padding(.top, hero ? Self.heroHeight - Self.entryRise : 0)
         .background(alignment: .top) {
             if hero {
                 HomeHero(word: word, book: .named(shelfID), visible: visible, t: t)
@@ -251,8 +255,16 @@ struct WordDetail: View {
         }
     }
 
+    /// Air between the lines of anything read as a sentence: Hindi, definition, example.
+    /// Devanagari needs it most — its marks sit above and below the line.
+    private static let leading: CGFloat = 4
+
     /// How tall Home's picture runs from the very top of the screen.
     private static var heroHeight: CGFloat { isPhone ? 480 : 400 }
+
+    /// How far up from the picture's foot the entry starts, and where the drawn initial
+    /// stands. Higher on a phone, whose card has one screen and no scroll to spend.
+    fileprivate static var entryRise: CGFloat { isPhone ? 196 : 154 }
 
     /// Hear it, at thumb height, and — on the phone feed — the way to the rest of the entry.
     private func heroActions(_ t: Theme) -> some View {
@@ -264,7 +276,7 @@ struct WordDetail: View {
                     .padding(.horizontal, 16)
                     .frame(height: isPhone ? 40 : 32)
                     .background(t.accent.opacity(0.16), in: Capsule())
-                    .contentShape(Capsule())
+                    .fingerSized()
             }
             .buttonStyle(.plain)
             .help("Pronounce \(word.term)")
@@ -272,12 +284,7 @@ struct WordDetail: View {
             if isPhone {
                 ShareWordButton(word: word)
                     .labelStyle(.iconOnly)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(t.accent)
-                    .frame(width: 40, height: 40)
-                    .background(t.accent.opacity(0.16), in: Circle())
-                    .contentShape(Circle())
-                    .buttonStyle(.plain)
+                    .buttonStyle(CircleButtonStyle(t: t))
             }
             Spacer(minLength: 12)
             if let onFullEntry {
@@ -288,14 +295,13 @@ struct WordDetail: View {
                     }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(t.muted)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
+                    .fingerSized()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Full entry for \(word.term)")
             }
         }
-        .padding(.top, 22)
+        .padding(.top, isTouch ? 20 : 22)
     }
 
     /// One word, scrolling: the full entry with its same-vein box. Every route but
@@ -309,7 +315,9 @@ struct WordDetail: View {
                 // In the ScrollView's own stack the fading copy keeps its slot and
                 // shunts the new word down the page on its way out.
                 ZStack(alignment: .topLeading) {
-                    entry(t, related: related)
+                    // The switch is for Home and the widget. A word opened on its own is
+                    // the full entry, and always has its sentence.
+                    entry(t, related: related, example: showExample || !embedded)
                         // A day step swaps the word out from under a view that never
                         // moves; keyed on the term it cross-dissolves instead of cutting.
                         .id(word.term)
@@ -344,10 +352,19 @@ struct WordDetail: View {
     /// the finger — which is the whole point of the feed. It also records nothing,
     /// since a lazy stack builds a card a page before you reach it: Home logs the word
     /// that is actually showing.
+    ///
+    /// The sentence shows when there's room for it. On an iPhone SE half the words would
+    /// otherwise push Hear it and Full entry under the tab bar; there, the sentence is one
+    /// tap away in the full entry.
     private var cardPage: some View {
-        entry(Theme.of(scheme, doodle), related: [])
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: hero ? .top : .center)
-            .clipped()
+        let t = Theme.of(scheme, doodle)
+        return ViewThatFits(in: .vertical) {
+            entry(t, related: [], example: showExample)
+            entry(t, related: [], example: false)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: hero ? .top : .center)
+        .padding(.bottom, foot)
+        .clipped()
     }
 
 //    private func dateLine(_ t: Theme) -> some View {
@@ -434,11 +451,12 @@ struct WordDetail: View {
             Image(systemName: symbol)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(on ? t.ink : t.muted)
-                .frame(width: 26, height: 20)
+                .frame(width: isTouch ? 44 : 26, height: isTouch ? 28 : 20)
                 .background(on ? t.ink.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: t.radius(5)))
-                .contentShape(Rectangle())
+                .fingerSized()
         }
         .buttonStyle(.plain)
+        .padding(.vertical, isTouch ? -8 : 0)   // so the track stays as tall as its sides
         .help("Show as a \(name.lowercased())")
         .accessibilityLabel(name)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -515,6 +533,8 @@ struct WordDetail: View {
     }
 
 
+    /// The word in use. Nothing at all when there's no sentence on file — a line saying so
+    /// tells the reader about our data, not about the word.
     @ViewBuilder
     private func footer(_ t: Theme) -> some View {
         if !word.example.isEmpty {
@@ -525,18 +545,29 @@ struct WordDetail: View {
                     .foregroundStyle(t.muted)
                 Text("\u{201C}\(word.example)\u{201D}")
                     .font(doodle.face(isPhone ? 17 : 20).italic())
+                    .lineSpacing(Self.leading)
                     .foregroundStyle(t.example)
                     .lineLimit(card ? 3 : nil)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .entryBlock(t, tight: card)
-        } else {
-            Label("No example on file", systemImage: "book.closed")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(t.muted)
-                .padding(.top, 40)
         }
+    }
+}
+
+/// Home's round Share. A style, not a frame around the button: with the circle outside, only
+/// the glyph in its middle answered.
+private struct CircleButtonStyle: ButtonStyle {
+    let t: Theme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(t.accent)
+            .frame(width: 40, height: 40)
+            .background(t.accent.opacity(configuration.isPressed ? 0.3 : 0.16), in: Circle())
+            .fingerSized()
     }
 }
 
@@ -551,27 +582,32 @@ struct WordActions: View {
     var shares = true
     @State private var bookmarked = false
     @State private var stretch: CGFloat = 1
+    /// Counts presses, so the tap is felt on a press and not when a swipe brings in a kept word.
+    @State private var taps = 0
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: stripGap) {
             // Learned is everything you've read; this is the shelf you curate.
             Button {
                 bookmarked = SavedWords.toggle(word)
-                // A ribbon being pulled: it lengthens downward, then settles.
-                withAnimation(.easeOut(duration: 0.25)) { stretch = 1.22 }
-                withAnimation(.easeInOut(duration: 0.35).delay(0.25)) { stretch = 1 }
+                taps += 1
+                // The fill is the answer; then a ribbon being pulled: it lengthens
+                // downward, and settles.
+                withAnimation(.easeOut(duration: 0.25).delay(0.1)) { stretch = 1.22 }
+                withAnimation(.easeInOut(duration: 0.35).delay(0.35)) { stretch = 1 }
             } label: {
-                // The ribbon stays for as long as it's bookmarked — the glyph is
-                // the state, so it lands only once the stretch has settled.
+                // The glyph is the state, so it changes with the tap, not after the pull.
                 BookmarkRibbon(filled: bookmarked)
                     .accessibilityLabel(bookmarked ? "Remove Bookmark" : "Bookmark")
-                    .animation(.easeInOut(duration: 0.3).delay(0.55), value: bookmarked)
+                    .animation(.easeOut(duration: 0.12), value: bookmarked)
                     // anchor: .top — the top edge is pinned, all the growth is
                     // downward. Applied outside the .animation above so it runs
-                    // on the button's own transaction, not the delayed one.
+                    // on the button's own transaction, not the fill's.
                     .scaleEffect(y: stretch, anchor: .top)
             }
             .disabled(word.term == SavedWords.placeholder.term)
+            // Home's double tap answers with the same one.
+            .sensoryFeedback(.success, trigger: taps)
             .help(bookmarked ? "Remove \(word.term) from Bookmarks"
                              : "Bookmark \(word.term)")
 
@@ -593,14 +629,15 @@ struct WordActions: View {
     }
 }
 
-/// Home's full-bleed top: the word's clip or photo; until a book's media is shot, a
-/// placeholder in its own cloth; and for Everyday English, which has none, the band.
+/// Home's full-bleed top: the word's clip or photo, or — for the words with neither, which
+/// is nearly all of them — its own first letter, on the book's cloth or Everyday's band.
 /// Two fades make it a ground: the strip's title reads at the top, the word at the foot.
 private struct HomeHero: View {
     let word: Word
     let book: Wordbook
     let visible: Bool
     let t: Theme
+    @Environment(\.doodle) private var doodle
 
     var body: some View {
         ZStack {
@@ -630,21 +667,23 @@ private struct HomeHero: View {
         } else if book == .everydayEnglish {
             LinearGradient(colors: [t.glow == .clear ? t.ink.opacity(0.05) : t.glow, t.background.opacity(0)],
                            startPoint: .top, endPoint: .bottom)
-                .overlay(alignment: .trailing) {
-                    Text("Aa")
-                        .font(.system(size: isPhone ? 230 : 260, weight: .semibold))
-                        .tracking(-12)
-                        .foregroundStyle(t.accent.opacity(0.1))
-                        .offset(x: 24)
-                }
+                .overlay(alignment: .bottomTrailing) { initial(t.accent.opacity(0.14)) }
         } else {
-            // ponytail: placeholder until each book's pictures and clips are shot.
-            book.coverColor.overlay {
-                Image(systemName: book.symbol)
-                    .font(.system(size: isPhone ? 110 : 130, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.14))
-            }
+            book.coverColor.overlay(alignment: .bottomTrailing) { initial(.white.opacity(0.2)) }
         }
+    }
+
+    /// The word's own first letter, set large in the headword's face, so the days stop
+    /// looking alike. A capital: no tail to hang into the entry it stands on. A caught word
+    /// can hold no letter at all; the book's mark stands in.
+    private func initial(_ color: Color) -> some View {
+        Text(word.term.first(where: \.isLetter)?.uppercased() ?? book.mark)
+            .font(doodle.face(isPhone ? 250 : 280))
+            .foregroundStyle(color)
+            .fixedSize()
+            // The lift goes in the guide: padding under a set guide moves nothing.
+            .alignmentGuide(.bottom) { $0[.lastTextBaseline] + WordDetail.entryRise }
+            .padding(.trailing, isPhone ? 24 : 56)
     }
 }
 

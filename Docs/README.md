@@ -269,3 +269,7 @@ Which skill lands where:
   [brainstorm](01_Brainstorm/TRACTION_BRAINSTORM.md)
   *(where users leak today, sixteen candidate features, a top five, and one pick: a five-question
   Daily Round, the same for everyone, with a spoiler-free result to share.)*
+- **Home and Profile UI** — report; its first seven (H1, H2, H3, H6, T1, C1, P1) are built, the rest undecided.
+  [PDF](06_Misc/HOME_PROFILE_UI_REPORT.pdf) · [animated](06_Misc/HOME_PROFILE_UI_REPORT.html)
+  *(24 improvements to Home, Profile, type and spacing, each scored by ROI = reach × impact ÷ effort;
+  keeps the current faces and rules out a rounded one.)*

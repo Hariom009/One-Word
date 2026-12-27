@@ -112,9 +112,6 @@ struct WelcomeView: View {
     private func start() {
         AppGroup.defaults.set(level.book.id, forKey: AppGroup.dictionaryKey)
         AppGroup.defaults.set(hindi, forKey: "showHindi")
-        // ponytail: off for new users only. Written here, not as the @AppStorage
-        // default, so readers who onboarded earlier (key absent = shown) keep it on.
-        AppGroup.defaults.set(false, forKey: "showExample")
         WidgetCenter.shared.reloadAllTimelines()
         onboarded = true
     }

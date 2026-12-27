@@ -622,7 +622,7 @@ func capsuleLabel(_ title: String, _ t: Theme, filled: Bool) -> some View {
         .padding(.vertical, 7)
         .background(filled ? t.ink : t.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(filled ? .clear : t.hairline))
-        .contentShape(Capsule())
+        .fingerSized()
 }
 
 /// The phone's grouped card: Profile's stats, facts and rows, and Edit Profile's fields.

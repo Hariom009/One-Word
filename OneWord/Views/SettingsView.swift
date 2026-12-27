@@ -97,7 +97,7 @@ struct SettingsView: View {
                             Toggle("Hindi meaning", isOn: $showHindi).labelsHidden()
                         }
                         rule(t)
-                        row("Example sentence", "The quoted line showing the word in use.", t) {
+                        row("Example sentence", "The word in use, on Home. Its full entry always has it.", t) {
                             Toggle("Example sentence", isOn: $showExample).labelsHidden()
                         }
                     }
@@ -376,8 +376,10 @@ private struct InfoButton: View {
             Image(systemName: "info.circle")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.muted)
+                .fingerSized()
         }
         .buttonStyle(.plain)
+        .padding(isTouch ? -14 : 0)   // beside a row's title, which it mustn't push apart
         .accessibilityLabel("About this setting")
         .popover(isPresented: $showing, arrowEdge: .bottom) {
             // A popover is its own window and doesn't inherit the app's appearance

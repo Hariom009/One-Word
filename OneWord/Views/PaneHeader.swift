@@ -23,6 +23,30 @@ import UIKit
 let isPhone = false
 #endif
 
+/// A finger, not a pointer: iPhone and iPad both. `isPhone` is about room; this is about reach.
+#if os(iOS)
+let isTouch = true
+#else
+let isTouch = false
+#endif
+
+extension View {
+    /// At least 44pt of tap on iPhone and iPad, Apple's default for a finger. The drawing
+    /// keeps its size; the button around it grows. Goes on the button's label, last.
+    ///
+    /// The frame is real, because a button answers nowhere outside its own: a bigger
+    /// `contentShape`, an overlay and padding taken back inside the label were all tried and
+    /// all missed. Where the room matters, take it back OUTSIDE the button, with a negative
+    /// padding — that does work.
+    func fingerSized() -> some View {
+        frame(minWidth: isTouch ? 44 : nil, minHeight: isTouch ? 44 : nil).contentShape(Rectangle())
+    }
+}
+
+/// Between the strip's buttons. A finger's button is 4pt wider than its tile, so the gap
+/// gives that back and the tiles sit where they would on their own.
+let stripGap: CGFloat = isTouch ? 2 : 6
+
 #if os(iOS)
 /// The edge swipe back, on every pushed screen. UIKit only lets it begin while the
 /// stack shows its own Back, and the strip hides the bar to draw its own — so every
@@ -140,7 +164,7 @@ struct PaneHeader<Trailing: View>: View {
     var body: some View {
         let t = Theme.of(scheme, doodle)
         let folded = sidebar.wrappedValue == .detailOnly
-        let strip = HStack(spacing: 6) {
+        let strip = HStack(spacing: stripGap) {
             // No sidebar to fold on a phone: the tab bar is the sidebar.
             if !isPhone && !bare {
                 Button {
@@ -171,7 +195,7 @@ struct PaneHeader<Trailing: View>: View {
             }
 
             Spacer(minLength: 12)
-            HStack(spacing: 6) { trailing }
+            HStack(spacing: stripGap) { trailing }
         }
         .labelStyle(.iconOnly)
         .buttonStyle(HeaderButtonStyle(theme: t))
@@ -212,8 +236,20 @@ struct PaneHeader<Trailing: View>: View {
         }
         return Group {
             if let titleAction {
-                Button(action: titleAction) { label.contentShape(Rectangle()) }
-                    .buttonStyle(.plain)
+                Button(action: titleAction) {
+                    HStack(spacing: 4) {
+                        label
+                        // Says the title opens something: Home's calendar of past days.
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 11, weight: .bold))
+                            // Ink, not `muted`: the strip is clear, and grey sinks into a book's cloth.
+                            .foregroundStyle(t.ink.opacity(0.7))
+                            .accessibilityHidden(true)
+                    }
+                    .fingerSized()
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens a calendar of your past days")
             } else {
                 label
             }
@@ -232,11 +268,11 @@ private struct HeaderButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(theme.ink)
-            // A thumb needs 44pt; a pointer is happy with less.
-            .frame(minWidth: isPhone ? 40 : 30, minHeight: isPhone ? 40 : 28)
+            // Drawn at 40 for a finger, which gets 44 to hit; a pointer is happy with less.
+            .frame(minWidth: isTouch ? 40 : 30, minHeight: isTouch ? 40 : 28)
             .background(theme.ink.opacity(configuration.isPressed ? 0.14 : 0.07),
                         in: RoundedRectangle(cornerRadius: theme.radius(8)))
-            .contentShape(RoundedRectangle(cornerRadius: theme.radius(8)))
+            .fingerSized()
             .opacity(enabled ? 1 : 0.4)
     }
 }
@@ -274,8 +310,9 @@ struct HeaderSearchField: View {
                 .foregroundStyle(t.ink)
                 .focused($focused)
             if !text.isEmpty {
-                Button { text = "" } label: { Label("Clear", systemImage: "xmark.circle.fill") }
+                Button { text = "" } label: { Label("Clear", systemImage: "xmark.circle.fill").fingerSized() }
                     .buttonStyle(.plain)
+                    .padding(isTouch ? -14 : 0)   // inside a 36pt field
                     .foregroundStyle(t.muted)
             }
         }

@@ -48,6 +48,10 @@ Two, picked in Settings. The app only — the widget always follows the device's
 | **System** | the editorial page — white paper, black ink, greys between; serif; hairline rules — inverted at night, following the device's light or dark | the plain look |
 | **Midnight** | near-black (`#0F0F0F`) under a band of deep blue across the top edge; translucent "frosted" tiles; geometric sans, tight; corners ×2.2 so controls turn into pills; a light-blue accent | the modern look — depth from *light* |
 
+**Reach:** anything you tap is at least 44 × 44 pt on iPhone and iPad (`.fingerSized()` on the
+button's label). The tap area grows, not the drawing. **Reading text** — Hindi, definition,
+example — is set with 4 pt between lines.
+
 A further appearance should earn its slot by taking a position the others don't — rather than
 by being a recolour of one of them.
 
@@ -109,6 +113,11 @@ from Everyday English for now). Design the picker so it scales to more dictionar
 - **Content:** `term` (hero), `partOfSpeech`, `hindi`, `definition`, `example`.
 - **Current layout:** left-aligned vertical stack — big bold term, italic part of speech,
   Hindi line, definition, quoted example. Plain.
+- **Top of the page, as built:** the word's clip or photo, or — for nearly every word — its own
+  first letter as a large faint capital, on the book's cloth or Everyday's band.
+- **Example, as built:** on by default. A word with none shows nothing, not a line saying so. The
+  Settings switch covers Home and the widget; a word opened on its own always has it. A phone too
+  short for it (iPhone SE) leaves it to the full entry rather than push the buttons under the tab bar.
 - **Header (top of the pane — there is no window toolbar):** the app name and today's date
   on the left; the **Dictionary chip**, Bookmark and Pronounce on the right. Pulling the
   page past either end and letting go brings a random word from the book in its place.
