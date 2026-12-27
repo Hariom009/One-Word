@@ -143,6 +143,24 @@ Four questions a day, the same for everyone, then one of your own. `RoundView` �
 
 Checked by `tools/check_rounds.sh`.
 
+## Words met — the ticket collection
+
+Every word you've read or added, as tickets. `CollectionView` (pushed from Profile) draws
+`LearnedWords.log`, one ticket a word, filtered to all, from the app, or added by you.
+
+- **A word you add is a sighting on a shelf called `added`** (`LearnedWords.added`), so it syncs
+  with the rest of the log. It is not a dictionary: there is no `added.json`, and handing that id
+  to `WordProvider` is a crash. Only the term is stored; `LearnedWords.entry(for:)` looks up the
+  meaning when the ticket is opened.
+- **A ticket's look comes from its word** (`TicketLook`: cut, paper, icon, off the same stable hash
+  the dictionaries use). Reordering or growing those lists redraws tickets people already have.
+- **Plus** opens `AddWordView`: the camera on iPhone and iPad, a photo file on the Mac.
+  `AddWordViewModel` reads the words on the device with Vision and never keeps the photo. Vision's
+  first read ever in an app is slow (most of a minute, measured on a Mac), so the screen starts it on opening.
+- **Log only.** The log is grow-only, so there is no removing a ticket; that needs tombstones like Bookmarks'.
+
+Checked by `tools/check_learned.sh`.
+
 ## Sync — bookmarks, learned words and answers over iCloud
 
 Bookmarks, learned words and what you've answered follow the reader between Mac and iPhone with no sign-in: the
@@ -182,9 +200,9 @@ OneWord/                        app target
   WordRefreshShortcut.swift     AppKit bridge: Home's Mac double-space refresh
   Views/                        SwiftUI only. No data loading, no persistence.
     RootView, PaneHeader, HomeView, RoundView, HistoryView, WordDetail, WordListView, WordCard,
-    LearnedListView, ProfileView, SettingsView, DictionaryPicker, MonthCalendar
+    CollectionView, TicketView, AddWordView, ProfileView, SettingsView, DictionaryPicker, MonthCalendar
   ViewModels/                   @Observable. No view types. The unit-testable seam.
-    WordViewModel, WordListViewModel, ProfileViewModel, RoundViewModel
+    WordViewModel, WordListViewModel, ProfileViewModel, RoundViewModel, AddWordViewModel
   Models/                       App-only model + state. No SwiftUI.
     Wordbook, Appearance, LearnedWords, RelatedWords, CloudSync, Rounds, Recall, Reminder, Level
   Shared/                       MEMBER OF BOTH TARGETS — app + widget

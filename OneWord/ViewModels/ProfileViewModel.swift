@@ -16,7 +16,7 @@ import UniformTypeIdentifiers   // UTType.jpeg
 final class ProfileViewModel {
     /// Bookmarks you keep by hand.
     private(set) var bookmarks = 0
-    /// Every word you've read, across every shelf — a word met in two books counts twice.
+    /// Every word in your collection: read in the app or added off a photo, each once.
     private(set) var learned = 0
     /// The German shelf alone: the only count the fluency goal is measured against.
     private(set) var learnedGerman = 0

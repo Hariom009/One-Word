@@ -136,6 +136,13 @@ from Everyday English for now). Design the picker so it scales to more dictionar
 - **Purpose:** full view of one word (same 5 fields as the home screen), pushed from the list.
 - Reuses the same word layout as the home screen. Scrollable for long definitions.
 
+### Words met  (the ticket collection, from Profile)
+- **Purpose:** everything you've collected, as paper tickets in a grid, newest first.
+- **On a ticket:** the word and the day it was collected, nothing else. Six cuts, nine card
+  stocks, one icon, all decided by the word itself, so it always gets the same ticket.
+- **Colour:** tickets keep their own colours in every appearance: an object on the page, not the page.
+- **A new ticket** feeds out of a slot a notch at a time, is torn off, and drops into its place.
+
 ### D. Widget  (desktop / Notification Center)  — **high priority**
 - **Purpose:** glanceable word of the day, always on the desktop.
 - **Three sizes** (macOS families, approx points):

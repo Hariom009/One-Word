@@ -495,7 +495,8 @@ struct WordDetail: View {
     /// one when it didn't say. Everything book-shaped on this page reads it — the
     /// "same vein" box included, so a word opened from Medicine while Everyday
     /// English is selected draws its neighbours from Medicine.
-    private var shelfID: String { shelf ?? dictionaryID }
+    /// A word you added yourself has no book behind it, so it borrows the selected one.
+    private var shelfID: String { shelf == LearnedWords.added ? dictionaryID : shelf ?? dictionaryID }
 
     /// A bundled photo, `OneWord/Pictures/<name>.jpg`. `named:` caches the decode, so
     /// a cover-flow swipe re-rendering three pages a frame doesn't decode them again.
@@ -510,6 +511,8 @@ struct WordDetail: View {
     /// The shelf this word counts towards. A just-captured word belongs to
     /// Bookmarks wherever you happen to be reading it.
     private var learnedIn: String {
+        // Already in the log as added; opening it isn't a second sighting.
+        if shelf == LearnedWords.added { return LearnedWords.added }
         if SavedWords.pinned?.term == word.term { return SavedWords.resource }
         return shelfID
     }
