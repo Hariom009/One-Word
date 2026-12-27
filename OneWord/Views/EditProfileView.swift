@@ -88,14 +88,17 @@ struct EditProfileView: View {
                        photo: draftPhoto, size: 96, muted: t.muted)
                 .overlay(Circle().strokeBorder(t.hairline))
             HStack(spacing: 18) {
-                Button(draftPhoto == nil ? "Choose Photo" : "Change Photo") { choosingPhoto = true }
-                    .foregroundStyle(t.accent)
+                Button { choosingPhoto = true } label: {
+                    Text(draftPhoto == nil ? "Choose Photo" : "Change Photo").fingerSized()
+                }
+                .foregroundStyle(t.accent)
                 if draftPhoto != nil {
-                    Button("Remove", role: .destructive, action: removePhoto)
+                    Button(role: .destructive, action: removePhoto) { Text("Remove").fingerSized() }
                         .foregroundStyle(.red)
                 }
             }
             .buttonStyle(.plain)
+            .padding(.vertical, isTouch ? -13 : 0)
             .font(.system(size: 14, weight: .medium))
             if photoUnreadable {
                 Text("That file couldn't be read as a picture.")
@@ -135,8 +138,7 @@ struct EditProfileView: View {
                         .foregroundStyle(on ? t.background : t.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .background(on ? t.ink : .clear, in: RoundedRectangle(cornerRadius: t.radius(8)))
                         .contentShape(Rectangle())
                 }

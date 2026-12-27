@@ -65,13 +65,22 @@ struct SelectDictionaryIntent: WidgetConfigurationIntent {
 struct WordWidget: Widget {
     let kind = "WordWidget"
 
+    /// The iPhone adds its Lock Screen. No circle: a word doesn't fit in one.
+    private static var families: [WidgetFamily] {
+        #if os(iOS)
+        [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline]
+        #else
+        [.systemSmall, .systemMedium, .systemLarge]
+        #endif
+    }
+
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: SelectDictionaryIntent.self, provider: WordTimelineProvider()) { entry in
             WordWidgetView(entry: entry)
         }
         .configurationDisplayName("Word of the Day")
         .description("Pick a dictionary; a new word every day.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies(Self.families)
         .contentMarginsDisabled()   // the view supplies the design's own padding (16/17/26)
     }
 }

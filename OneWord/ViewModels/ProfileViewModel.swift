@@ -20,12 +20,20 @@ final class ProfileViewModel {
     private(set) var learned = 0
     /// The German shelf alone: the only count the fluency goal is measured against.
     private(set) var learnedGerman = 0
+    /// Words answered right in a round, and the ones right again days later.
+    private(set) var known = 0
+    private(set) var yours = 0
+    /// Rounds finished. Zero hides the whole line.
+    private(set) var rounds = 0
 
     /// Cheap: both stores are already in memory. Safe to call on every change.
     func refresh() {
         bookmarks = SavedWords.all.count
         learned = LearnedWords.total
         learnedGerman = LearnedWords.count(in: Wordbook.german.id)
+        known = Recalls.count(.known)
+        yours = Recalls.count(.yours)
+        rounds = RoundLog.played
     }
 
     /// The picture you picked, shrunk to avatar size and re-encoded as JPEG — small

@@ -70,6 +70,7 @@ struct ProfileView: View {
                 header(t)
                 if editing { picture(t) }
                 stats(t)
+                if model.rounds > 0 { proven(t) }
                 // Only the German shelf feeds the goal, so it waits for that shelf to show.
                 if fluencyGoal && Shelves.isVisible(Wordbook.german.id) { goal(t) }
                 details(t)
@@ -90,6 +91,12 @@ struct ProfileView: View {
             model.refresh()
         }
         .onReceive(NotificationCenter.default.publisher(for: LearnedWords.didChange)) { _ in
+            model.refresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Recalls.didChange)) { _ in
+            model.refresh()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: RoundLog.didChange)) { _ in
             model.refresh()
         }
         .task { model.refresh() }
@@ -225,6 +232,21 @@ struct ProfileView: View {
         }
         .fixedSize(horizontal: false, vertical: true)   // so the rule spans the card
         .background { if isPhone { ProfileCard(t: t) } }
+    }
+
+    /// What the rounds have shown you know, as opposed to what you've read above.
+    private func proven(_ t: Theme) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(model.yours == 1 ? "1 word is yours" : "\(model.yours.formatted()) words are yours")
+                .font(doodle.face(20))
+                .foregroundStyle(t.ink)
+            Text("A word is yours once you get it right again days later. "
+                 + "\(model.known.formatted()) on the way, \(model.rounds.formatted()) \(model.rounds == 1 ? "round" : "rounds") played.")
+                .font(.system(size: 12))
+                .foregroundStyle(t.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// How far through the 3,000-word mark you are, shown only if you asked for it
@@ -600,7 +622,7 @@ func capsuleLabel(_ title: String, _ t: Theme, filled: Bool) -> some View {
         .padding(.vertical, 7)
         .background(filled ? t.ink : t.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(filled ? .clear : t.hairline))
-        .contentShape(Capsule())
+        .fingerSized()
 }
 
 /// The phone's grouped card: Profile's stats, facts and rows, and Edit Profile's fields.

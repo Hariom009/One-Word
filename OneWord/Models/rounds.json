@@ -1,0 +1,1742 @@
+[
+ [
+  {
+   "kind": "gap",
+   "prompt": "There was a ______ agreement that nobody would mention the failed launch.",
+   "term": "tacit",
+   "choices": [
+    "vociferous",
+    "tacit",
+    "ravenous",
+    "strident"
+   ],
+   "shelf": "classical",
+   "meaning": "understood and accepted without ever being said aloud",
+   "example": "There was a tacit agreement that nobody would mention the failed launch."
+  },
+  {
+   "kind": "gap",
+   "prompt": "When the corner sweet shop closed after sixty years, the whole street agreed it was the ______.",
+   "term": "end of an era",
+   "choices": [
+    "tip of the iceberg",
+    "end of an era",
+    "cream of the crop",
+    "icing on the cake"
+   ],
+   "shelf": "idioms",
+   "meaning": "closing of a long familiar period, when something people depended upon finishes forever",
+   "example": "When the corner sweet shop closed after sixty years, the whole street agreed it was the end of an era."
+  },
+  {
+   "kind": "gap",
+   "prompt": "At the ______ of his fame he had a verified badge and three ring lights.",
+   "term": "zenith",
+   "choices": [
+    "nadir",
+    "malady",
+    "zenith",
+    "dearth"
+   ],
+   "shelf": "classical",
+   "meaning": "the highest point reached by something, the peak of power, fame or success",
+   "example": "At the zenith of his fame he had a verified badge and three ring lights."
+  },
+  {
+   "kind": "better",
+   "prompt": "falling apart with age",
+   "term": "decrepit",
+   "choices": [
+    "pellucid",
+    "virulent",
+    "decrepit",
+    "lustrous"
+   ],
+   "shelf": "classical",
+   "meaning": "worn out and weakened by many years, careless neglect or long hard wear",
+   "example": "The decrepit elevator groans between floors like it has opinions about Mondays."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "His ______ watch told the time in three cities, and nobody cared in any of them.",
+   "term": "ostentatious",
+   "choices": [
+    "ostentatious",
+    "ascetic",
+    "taciturn",
+    "impecunious"
+   ],
+   "shelf": "classical",
+   "meaning": "designed to impress others through showy, flashy and vulgar display of costly wealth",
+   "example": "His ostentatious watch told the time in three cities, and nobody cared in any of them."
+  },
+  {
+   "kind": "gap",
+   "prompt": "\"______,\" whispered Priya, as her sister showed her the ring hidden in the biscuit tin.",
+   "term": "my lips are sealed",
+   "choices": [
+    "close but no cigar",
+    "break a leg",
+    "long time no see",
+    "my lips are sealed"
+   ],
+   "shelf": "idioms",
+   "meaning": "promise to stay silent, assuring someone their secret stays safely hidden and never escapes through you",
+   "example": "\"My lips are sealed,\" whispered Priya, as her sister showed her the ring hidden in the biscuit tin."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Stuck in traffic, she delivered a full ______ on the moral failings of the left lane.",
+   "term": "soliloquy",
+   "choices": [
+    "soliloquy",
+    "torpor",
+    "dearth",
+    "largesse"
+   ],
+   "shelf": "classical",
+   "meaning": "a speech in a play where a character alone on stage voices private thoughts aloud to the audience",
+   "example": "Stuck in traffic, she delivered a full soliloquy on the moral failings of the left lane."
+  },
+  {
+   "kind": "better",
+   "prompt": "half asleep",
+   "term": "somnolent",
+   "choices": [
+    "vociferous",
+    "mercurial",
+    "strident",
+    "somnolent"
+   ],
+   "shelf": "classical",
+   "meaning": "sleepy and drowsy, or causing drowsiness, heavy eyelids and a strong urge to doze",
+   "example": "The somnolent lecture hall gently snored through the professor's third footnote."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "Her ______ reply to the forty-message thread was simply 'No.'",
+   "term": "laconic",
+   "choices": [
+    "opulent",
+    "florid",
+    "garrulous",
+    "laconic"
+   ],
+   "shelf": "classical",
+   "meaning": "using remarkably little speech, brief and plain words that state only what matters",
+   "example": "Her laconic reply to the forty-message thread was simply 'No.'"
+  },
+  {
+   "kind": "gap",
+   "prompt": "Making a good cup of tea is ______, Mum insisted, but she still watched me warm the pot.",
+   "term": "not rocket science",
+   "choices": [
+    "hell to pay",
+    "the last straw",
+    "a flash in the pan",
+    "not rocket science"
+   ],
+   "shelf": "idioms",
+   "meaning": "a task or idea so simple that anybody could manage it easily, needing no special training",
+   "example": "Making a good cup of tea is not rocket science, Mum insisted, but she still watched me warm the pot."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The ______ of the offsite was the trust fall nobody caught.",
+   "term": "nadir",
+   "choices": [
+    "edict",
+    "largesse",
+    "connoisseur",
+    "nadir"
+   ],
+   "shelf": "classical",
+   "meaning": "the lowest point of anything, the moment when fortunes sink deepest",
+   "example": "The nadir of the offsite was the trust fall nobody caught."
+  },
+  {
+   "kind": "better",
+   "prompt": "rough and bad-mannered",
+   "term": "uncouth",
+   "choices": [
+    "courteous",
+    "urbane",
+    "uncouth",
+    "punctilious"
+   ],
+   "shelf": "classical",
+   "meaning": "lacking good manners, refinement or polish, and therefore rough and impolite",
+   "example": "Eating crisps loudly into the microphone struck the panel as uncouth."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The ______ intern laughed at the CEO's joke before the punchline arrived.",
+   "term": "obsequious",
+   "choices": [
+    "obsequious",
+    "taciturn",
+    "saturnine",
+    "truculent"
+   ],
+   "shelf": "classical",
+   "meaning": "too eager to please and obey powerful people, in a servile, flattering manner",
+   "example": "The obsequious intern laughed at the CEO's joke before the punchline arrived."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Having signed the lease without reading it, Tom didn't have a ______ when the parking fees arrived.",
+   "term": "leg to stand on",
+   "choices": [
+    "leg to stand on",
+    "flash in the pan",
+    "piece of cake",
+    "breath of fresh air"
+   ],
+   "shelf": "idioms",
+   "meaning": "credible argument or evidence supporting your position, usually said when someone completely lacks one",
+   "example": "Having signed the lease without reading it, Tom didn't have a leg to stand on when the parking fees arrived."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Last year's viral dance has already faded into ______, along with the people who filmed it.",
+   "term": "oblivion",
+   "choices": [
+    "decorum",
+    "candour",
+    "oblivion",
+    "valour"
+   ],
+   "shelf": "classical",
+   "meaning": "the state of being completely forgotten by everyone, or of forgetting everything happening around",
+   "example": "Last year's viral dance has already faded into oblivion, along with the people who filmed it."
+  },
+  {
+   "kind": "better",
+   "prompt": "so fine you can see through it",
+   "term": "diaphanous",
+   "choices": [
+    "opulent",
+    "diaphanous",
+    "corpulent",
+    "turgid"
+   ],
+   "shelf": "classical",
+   "meaning": "so fine, thin and delicate that light passes through it, making the fabric almost transparent",
+   "example": "Her diaphanous scarf was no match for the office air conditioning."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The CFO booking the big conference room for a whole afternoon was a ______ nobody enjoyed.",
+   "term": "portent",
+   "choices": [
+    "vestige",
+    "paragon",
+    "portent",
+    "virtuoso"
+   ],
+   "shelf": "classical",
+   "meaning": "a sign or omen warning that some momentous, often calamitous event is about to happen soon",
+   "example": "The CFO booking the big conference room for a whole afternoon was a portent nobody enjoyed."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Auntie was ______ when twelve extra guests arrived, but the whole street chipped in with pots of curry.",
+   "term": "in a flap",
+   "choices": [
+    "on the fiddle",
+    "off the grid",
+    "in a flap",
+    "in the pink"
+   ],
+   "shelf": "idioms",
+   "meaning": "flustered and agitated, rushing about nervously when something unexpected goes wrong, in British English",
+   "example": "Auntie was in a flap when twelve extra guests arrived, but the whole street chipped in with pots of curry."
+  },
+  {
+   "kind": "gap",
+   "prompt": "His ______ plan was to microwave fish in the shared kitchen at exactly noon.",
+   "term": "nefarious",
+   "choices": [
+    "erudite",
+    "bucolic",
+    "diaphanous",
+    "nefarious"
+   ],
+   "shelf": "classical",
+   "meaning": "wicked, villainous and criminal, usually carried out through deliberate, scheming plots",
+   "example": "His nefarious plan was to microwave fish in the shared kitchen at exactly noon."
+  },
+  {
+   "kind": "better",
+   "prompt": "comically gloomy",
+   "term": "lugubrious",
+   "choices": [
+    "lugubrious",
+    "lucid",
+    "convivial",
+    "dulcet"
+   ],
+   "shelf": "classical",
+   "meaning": "exaggeratedly gloomy and mournful in look or sound, often in a slightly comic manner",
+   "example": "The basset hound gave me a lugubrious look when the walk was cut short."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "He had the ______ to ask for a raise the week after the outage.",
+   "term": "temerity",
+   "choices": [
+    "lassitude",
+    "clemency",
+    "penury",
+    "temerity"
+   ],
+   "shelf": "classical",
+   "meaning": "reckless boldness; nerve that ignores the risk or the offence",
+   "example": "He had the temerity to ask for a raise the week after the outage."
+  },
+  {
+   "kind": "gap",
+   "prompt": "She called the scholarship letter a ______ thing and framed it beside her grandmother's photograph.",
+   "term": "once in a lifetime",
+   "choices": [
+    "dime a dozen",
+    "touch and go",
+    "run of the mill",
+    "once in a lifetime"
+   ],
+   "shelf": "idioms",
+   "meaning": "happening only once across an entire life, most unlikely ever coming round again",
+   "example": "She called the scholarship letter a once in a lifetime thing and framed it beside her grandmother's photograph."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Her ______ lunch of lentils outlasted his fifteen-dollar salad by several hours.",
+   "term": "frugal",
+   "choices": [
+    "frugal",
+    "virulent",
+    "opulent",
+    "strident"
+   ],
+   "shelf": "classical",
+   "meaning": "careful and sparing with money, living simply and avoiding needless waste",
+   "example": "Her frugal lunch of lentils outlasted his fifteen-dollar salad by several hours."
+  },
+  {
+   "kind": "better",
+   "prompt": "always lying",
+   "term": "mendacious",
+   "choices": [
+    "candid",
+    "reticent",
+    "punctilious",
+    "mendacious"
+   ],
+   "shelf": "classical",
+   "meaning": "habitually telling lies, or containing deliberate lies meant to deceive",
+   "example": "The mendacious status report listed the feature as shipped, which came as news to the feature."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The single remaining fax cover sheet is a ______ of the firm's analogue past.",
+   "term": "vestige",
+   "choices": [
+    "zealot",
+    "soliloquy",
+    "vestige",
+    "catharsis"
+   ],
+   "shelf": "classical",
+   "meaning": "a small remaining trace or fragment of something that once existed but has faded",
+   "example": "The single remaining fax cover sheet is a vestige of the firm's analogue past."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Their first flat had ______, so guests sat on the bed and everyone agreed it was cosy.",
+   "term": "no room to swing a cat",
+   "choices": [
+    "no room to swing a cat",
+    "bigger fish to fry",
+    "a finger in every pie",
+    "an axe to grind"
+   ],
+   "shelf": "idioms",
+   "meaning": "cramped living space offering barely enough floor room between crowded furniture",
+   "example": "Their first flat had no room to swing a cat, so guests sat on the bed and everyone agreed it was cosy."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The minister's ______ speech outperformed every sleep app on the market.",
+   "term": "soporific",
+   "choices": [
+    "ravenous",
+    "soporific",
+    "succinct",
+    "pugnacious"
+   ],
+   "shelf": "classical",
+   "meaning": "tending to bring on sleep, heavy drowsiness or such deep boredom that listeners start nodding",
+   "example": "The minister's soporific speech outperformed every sleep app on the market."
+  },
+  {
+   "kind": "better",
+   "prompt": "quick to read a situation",
+   "term": "astute",
+   "choices": [
+    "feckless",
+    "credulous",
+    "obtuse",
+    "astute"
+   ],
+   "shelf": "classical",
+   "meaning": "quick and sharp at judging situations and people, turning that judgement into practical advantage",
+   "example": "An astute buyer waits for the last week of the quarter, when the sales team turns generous."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The first pumpkin-spice latte is the ______ of autumn and of forty marketing emails.",
+   "term": "harbinger",
+   "choices": [
+    "harbinger",
+    "malady",
+    "clemency",
+    "dearth"
+   ],
+   "shelf": "classical",
+   "meaning": "a person or thing that signals the approach of something about to happen, a forerunner or omen",
+   "example": "The first pumpkin-spice latte is the harbinger of autumn and of forty marketing emails."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Critics called the young singer a ______, but twenty years later she still fills the town hall.",
+   "term": "flash in the pan",
+   "choices": [
+    "piece of cake",
+    "flash in the pan",
+    "cross to bear",
+    "change of heart"
+   ],
+   "shelf": "idioms",
+   "meaning": "sudden, brief success that quickly fizzles, never repeated or followed by anything lasting",
+   "example": "Critics called the young singer a flash in the pan, but twenty years later she still fills the town hall."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The ______ error message ran three paragraphs and never said what had broken.",
+   "term": "verbose",
+   "choices": [
+    "verbose",
+    "pithy",
+    "frugal",
+    "laconic"
+   ],
+   "shelf": "classical",
+   "meaning": "using more words than needed, making writing or speech long and wordy",
+   "example": "The verbose error message ran three paragraphs and never said what had broken."
+  },
+  {
+   "kind": "better",
+   "prompt": "sweet to listen to",
+   "term": "mellifluous",
+   "choices": [
+    "strident",
+    "raucous",
+    "acrid",
+    "mellifluous"
+   ],
+   "shelf": "classical",
+   "meaning": "sounding sweet and smooth, pleasant and gentle to hear, flowing like honey",
+   "example": "The podcast host's mellifluous voice could make a terms-of-service update sound like a bedtime story."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "Her reply, three words and no greeting, was the ______ of a busy inbox.",
+   "term": "epitome",
+   "choices": [
+    "clemency",
+    "zealot",
+    "epitome",
+    "avarice"
+   ],
+   "shelf": "classical",
+   "meaning": "the purest example of a quality",
+   "example": "Her reply, three words and no greeting, was the epitome of a busy inbox."
+  },
+  {
+   "kind": "gap",
+   "prompt": "They ______ beside the sweets counter and were exchanging recipes before their families finished shopping.",
+   "term": "hit it off",
+   "choices": [
+    "let it lie",
+    "hit a dead end",
+    "bit the dust",
+    "hit it off"
+   ],
+   "shelf": "idioms",
+   "meaning": "become friendly with somebody immediately, enjoying easy agreement from your very first conversation",
+   "example": "They hit it off beside the sweets counter and were exchanging recipes before their families finished shopping."
+  },
+  {
+   "kind": "gap",
+   "prompt": "A ______ use of the mute button saved the meeting and several friendships.",
+   "term": "judicious",
+   "choices": [
+    "turgid",
+    "feckless",
+    "virulent",
+    "judicious"
+   ],
+   "shelf": "classical",
+   "meaning": "showing good sense and careful, balanced judgement when deciding which course is wisest",
+   "example": "A judicious use of the mute button saved the meeting and several friendships."
+  },
+  {
+   "kind": "better",
+   "prompt": "always ready to argue",
+   "term": "pugnacious",
+   "choices": [
+    "timorous",
+    "pugnacious",
+    "winsome",
+    "indolent"
+   ],
+   "shelf": "classical",
+   "meaning": "eager to argue and quick to fight, always ready for another quarrel",
+   "example": "Her pugnacious code reviews start with 'Interesting choice' and end with a rewrite."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "Packing a spare charger proved ______ somewhere over the Atlantic.",
+   "term": "prescient",
+   "choices": [
+    "turgid",
+    "garrulous",
+    "prescient",
+    "venal"
+   ],
+   "shelf": "classical",
+   "meaning": "correctly sensing future events before they happen, as though knowing them in advance",
+   "example": "Packing a spare charger proved prescient somewhere over the Atlantic."
+  },
+  {
+   "kind": "gap",
+   "prompt": "They spent April ______ at his grandfather's farm, learning that goats never once asked about notifications.",
+   "term": "off the grid",
+   "choices": [
+    "up in arms",
+    "on the fiddle",
+    "neck and neck",
+    "off the grid"
+   ],
+   "shelf": "idioms",
+   "meaning": "living without screens, networks, or offline reachability, deliberately outside ordinary connection",
+   "example": "They spent April off the grid at his grandfather's farm, learning that goats never once asked about notifications."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The ______ new neighbour knew every dog's name by Tuesday.",
+   "term": "gregarious",
+   "choices": [
+    "vapid",
+    "taciturn",
+    "gregarious",
+    "saturnine"
+   ],
+   "shelf": "classical",
+   "meaning": "living together in flocks or herds; figuratively, fond of company and sociable",
+   "example": "The gregarious new neighbour knew every dog's name by Tuesday."
+  },
+  {
+   "kind": "better",
+   "prompt": "shockingly bad",
+   "term": "egregious",
+   "choices": [
+    "succinct",
+    "laudable",
+    "salient",
+    "egregious"
+   ],
+   "shelf": "classical",
+   "meaning": "outstandingly awful in a glaring, shocking, obvious manner; wrong to an extreme degree",
+   "example": "Pineapple on the team pizza was ruled an egregious breach of trust."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "She slipped into a ______ during the budget call and surfaced only when someone said her name twice.",
+   "term": "reverie",
+   "choices": [
+    "reverie",
+    "paragon",
+    "lampoon",
+    "diatribe"
+   ],
+   "shelf": "classical",
+   "meaning": "a pleasant dreamy state of drifting thoughts, lost in daydream while awake",
+   "example": "She slipped into a reverie during the budget call and surfaced only when someone said her name twice."
+  },
+  {
+   "kind": "gap",
+   "prompt": "He ______ when he asked her about the ring size.",
+   "term": "let the cat out of the bag",
+   "choices": [
+    "let it lie",
+    "cut corners",
+    "hit the hay",
+    "let the cat out of the bag"
+   ],
+   "shelf": "idioms",
+   "meaning": "reveal a secret accidentally, often ruining a surprise others were guarding",
+   "example": "He let the cat out of the bag when he asked her about the ring size."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Skip the history and give me the ______ points before the client calls.",
+   "term": "salient",
+   "choices": [
+    "turgid",
+    "salient",
+    "vapid",
+    "spurious"
+   ],
+   "shelf": "classical",
+   "meaning": "standing out as the most noticeable or important part",
+   "example": "Skip the history and give me the salient points before the client calls."
+  },
+  {
+   "kind": "better",
+   "prompt": "short of money",
+   "term": "impecunious",
+   "choices": [
+    "impecunious",
+    "munificent",
+    "opulent",
+    "gregarious"
+   ],
+   "shelf": "classical",
+   "meaning": "having little money to spend, often cheerfully broke for long stretches of time",
+   "example": "The impecunious founder paid the designer in equity and optimism."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "Doomscrolling is the ______ of the age, and the cure sits in the settings menu.",
+   "term": "malady",
+   "choices": [
+    "probity",
+    "clemency",
+    "soliloquy",
+    "malady"
+   ],
+   "shelf": "classical",
+   "meaning": "a disease or illness of the body or mind, often a serious, stubborn or lasting one",
+   "example": "Doomscrolling is the malady of the age, and the cure sits in the settings menu."
+  },
+  {
+   "kind": "gap",
+   "prompt": "______ for the blue gate, he warned, because the driver always misses that turning.",
+   "term": "keep your eyes peeled",
+   "choices": [
+    "hit the hay",
+    "keep your eyes peeled",
+    "break a leg",
+    "hold your horses"
+   ],
+   "shelf": "idioms",
+   "meaning": "watching alertly, noticing immediately whenever something important finally appears",
+   "example": "Keep your eyes peeled for the blue gate, he warned, because the driver always misses that turning."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Bring durian to the office fridge once and you become a ______ by lunch.",
+   "term": "pariah",
+   "choices": [
+    "pariah",
+    "connoisseur",
+    "neophyte",
+    "virtuoso"
+   ],
+   "shelf": "classical",
+   "meaning": "person shunned, rejected and avoided by society or a group because of some disgrace",
+   "example": "Bring durian to the office fridge once and you become a pariah by lunch."
+  },
+  {
+   "kind": "better",
+   "prompt": "open to bribes",
+   "term": "venal",
+   "choices": [
+    "laudable",
+    "sagacious",
+    "venal",
+    "candid"
+   ],
+   "shelf": "classical",
+   "meaning": "willing to take bribes; corrupt and ready to sell loyalty or favour for money",
+   "example": "The venal inspector found the kitchen spotless the moment an envelope appeared."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The estate agent's ______ listing described a damp cupboard as \"a cosy reading nook\".",
+   "term": "florid",
+   "choices": [
+    "florid",
+    "succinct",
+    "laconic",
+    "candid"
+   ],
+   "shelf": "classical",
+   "meaning": "elaborately ornate, flowery language decorated with showy phrases and flourishes",
+   "example": "The estate agent's florid listing described a damp cupboard as \"a cosy reading nook\"."
+  },
+  {
+   "kind": "gap",
+   "prompt": "There would be ______ when their mother noticed the cake, so both children ate the evidence.",
+   "term": "hell to pay",
+   "choices": [
+    "hell to pay",
+    "method in the madness",
+    "no hard feelings",
+    "bang for your buck"
+   ],
+   "shelf": "idioms",
+   "meaning": "severe consequences waiting ahead, furious punishment certain once somebody discovers everything",
+   "example": "There would be hell to pay when their mother noticed the cake, so both children ate the evidence."
+  },
+  {
+   "kind": "gap",
+   "prompt": "His ______ toast lasted nine seconds and got the loudest laugh of the wedding.",
+   "term": "pithy",
+   "choices": [
+    "turgid",
+    "pithy",
+    "verbose",
+    "lugubrious"
+   ],
+   "shelf": "classical",
+   "meaning": "brief speech full of meaning, clever words that pack much sense into little space",
+   "example": "His pithy toast lasted nine seconds and got the loudest laugh of the wedding."
+  },
+  {
+   "kind": "better",
+   "prompt": "tight with money",
+   "term": "parsimonious",
+   "choices": [
+    "parsimonious",
+    "prodigal",
+    "convivial",
+    "munificent"
+   ],
+   "shelf": "classical",
+   "meaning": "extremely unwilling to spend money, stingy even with small everyday amounts",
+   "example": "The parsimonious landlord fixed the boiler with duct tape and a prayer."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The project's ______ goals meant every meeting ended by scheduling another meeting.",
+   "term": "nebulous",
+   "choices": [
+    "ravenous",
+    "gossamer",
+    "nebulous",
+    "lucid"
+   ],
+   "shelf": "classical",
+   "meaning": "hazy and vague like a cloudy nebula, lacking clear form, outline or detail",
+   "example": "The project's nebulous goals meant every meeting ended by scheduling another meeting."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The umpire grew ______ as both captains argued, until rain sent everyone laughing into the pavilion.",
+   "term": "hot under the collar",
+   "choices": [
+    "hot under the collar",
+    "in the pink",
+    "happy as Larry",
+    "on easy street"
+   ],
+   "shelf": "idioms",
+   "meaning": "visibly furious and flustered, showing rising anger through reddened, sweating face",
+   "example": "The umpire grew hot under the collar as both captains argued, until rain sent everyone laughing into the pavilion."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The ______ toddler negotiated bedtime like a union boss facing layoffs.",
+   "term": "truculent",
+   "choices": [
+    "somnolent",
+    "truculent",
+    "timorous",
+    "obsequious"
+   ],
+   "shelf": "classical",
+   "meaning": "aggressively defiant and eager to fight, with a surly, sullen and openly threatening manner",
+   "example": "The truculent toddler negotiated bedtime like a union boss facing layoffs."
+  },
+  {
+   "kind": "better",
+   "prompt": "deeply well read",
+   "term": "erudite",
+   "choices": [
+    "uncouth",
+    "erudite",
+    "puerile",
+    "vacuous"
+   ],
+   "shelf": "classical",
+   "meaning": "having deep knowledge gained from long reading and careful study",
+   "example": "Her erudite footnotes were longer than the blog post they supported."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "Rewriting the whole codebase over a long weekend was a ______ quest, and Tuesday proved it.",
+   "term": "quixotic",
+   "choices": [
+    "quixotic",
+    "lucid",
+    "judicious",
+    "taciturn"
+   ],
+   "shelf": "classical",
+   "meaning": "noble but wildly impractical, chasing lofty ideals that ignore hard reality",
+   "example": "Rewriting the whole codebase over a long weekend was a quixotic quest, and Tuesday proved it."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Calling the burnt toast 'rustic French cuisine' was a ______, but his daughter ate every crumb proudly.",
+   "term": "bit of a stretch",
+   "choices": [
+    "bit of a stretch",
+    "flash in the pan",
+    "cross to bear",
+    "change of heart"
+   ],
+   "shelf": "idioms",
+   "meaning": "claim or explanation going somewhat beyond believable limits, needing generous imagination to accept",
+   "example": "Calling the burnt toast 'rustic French cuisine' was a bit of a stretch, but his daughter ate every crumb proudly."
+  },
+  {
+   "kind": "gap",
+   "prompt": "\"Rightsizing\" is the ______ HR chose, and the laid-off team was not soothed.",
+   "term": "euphemism",
+   "choices": [
+    "elegy",
+    "euphemism",
+    "valour",
+    "virtuoso"
+   ],
+   "shelf": "classical",
+   "meaning": "a mild, polite word or phrase substituted for a harsh, blunt or unpleasant expression",
+   "example": "\"Rightsizing\" is the euphemism HR chose, and the laid-off team was not soothed."
+  },
+  {
+   "kind": "better",
+   "prompt": "short and clear",
+   "term": "succinct",
+   "choices": [
+    "verbose",
+    "nebulous",
+    "turgid",
+    "succinct"
+   ],
+   "shelf": "classical",
+   "meaning": "expressed clearly using minimal words, brief speech that still covers everything",
+   "example": "The intern's succinct summary replaced a forty-slide deck, and nobody missed the slides."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The CEO's ______ extended to a pizza party and a memo about belt-tightening.",
+   "term": "largesse",
+   "choices": [
+    "largesse",
+    "penury",
+    "lassitude",
+    "oblivion"
+   ],
+   "shelf": "classical",
+   "meaning": "generous giving of money or gifts, freely bestowed by someone wealthy upon grateful others",
+   "example": "The CEO's largesse extended to a pizza party and a memo about belt-tightening."
+  },
+  {
+   "kind": "gap",
+   "prompt": "He grew up ______, which is why he still tucks half of every paycheck away.",
+   "term": "hand to mouth",
+   "choices": [
+    "on easy street",
+    "hand to mouth",
+    "hammer and tongs",
+    "neck and neck"
+   ],
+   "shelf": "idioms",
+   "meaning": "spending whatever money arrives immediately, keeping nothing saved against later shortage",
+   "example": "He grew up hand to mouth, which is why he still tucks half of every paycheck away."
+  },
+  {
+   "kind": "gap",
+   "prompt": "He took the news of the layoffs with an ______ nobody else in the room shared.",
+   "term": "equanimity",
+   "choices": [
+    "elegy",
+    "avarice",
+    "edict",
+    "equanimity"
+   ],
+   "shelf": "classical",
+   "meaning": "calmness and evenness of mind, especially under strain",
+   "example": "He took the news of the layoffs with an equanimity nobody else in the room shared."
+  },
+  {
+   "kind": "better",
+   "prompt": "flattering in an oily way",
+   "term": "unctuous",
+   "choices": [
+    "terse",
+    "unctuous",
+    "candid",
+    "truculent"
+   ],
+   "shelf": "classical",
+   "meaning": "excessively smooth, flattering and ingratiating in manner, with false, oily charm toward people",
+   "example": "The unctuous car salesman called everyone 'my friend' until the finance paperwork."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The ______ cyclist bought the carbon frame before learning to clip in.",
+   "term": "neophyte",
+   "choices": [
+    "pariah",
+    "reprobate",
+    "neophyte",
+    "virtuoso"
+   ],
+   "shelf": "classical",
+   "meaning": "a newly converted religious believer; hence a beginner or novice in any field, craft or activity",
+   "example": "The neophyte cyclist bought the carbon frame before learning to clip in."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Dad swore he would never own a cat, then had a ______ when the soaked kitten followed him home.",
+   "term": "change of heart",
+   "choices": [
+    "flash in the pan",
+    "finger in every pie",
+    "change of heart",
+    "leg to stand on"
+   ],
+   "shelf": "idioms",
+   "meaning": "complete reversal of your opinion, feeling or decision, usually becoming kinder or more willing",
+   "example": "Dad swore he would never own a cat, then had a change of heart when the soaked kitten followed him home."
+  },
+  {
+   "kind": "gap",
+   "prompt": "His ______ code review flagged forty commas and missed the security hole.",
+   "term": "pedantic",
+   "choices": [
+    "munificent",
+    "winsome",
+    "pedantic",
+    "bucolic"
+   ],
+   "shelf": "classical",
+   "meaning": "fussing excessively over small rules and details of learning, often to flaunt knowledge",
+   "example": "His pedantic code review flagged forty commas and missed the security hole."
+  },
+  {
+   "kind": "better",
+   "prompt": "loud and grating",
+   "term": "strident",
+   "choices": [
+    "dulcet",
+    "tacit",
+    "strident",
+    "mellifluous"
+   ],
+   "shelf": "classical",
+   "meaning": "loud, harsh and grating in sound, often forcefully insistent in tone",
+   "example": "A strident car alarm harangued the whole street at three in the morning."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The ______ purpose of the meeting was planning; the real one was blame.",
+   "term": "ostensible",
+   "choices": [
+    "ravenous",
+    "dulcet",
+    "inexorable",
+    "ostensible"
+   ],
+   "shelf": "classical",
+   "meaning": "stated as the reason, though probably not the real one",
+   "example": "The ostensible purpose of the meeting was planning; the real one was blame."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Their search for the old records ______ at the flooded archive, so they started asking neighbours instead.",
+   "term": "hit a dead end",
+   "choices": [
+    "hit the big time",
+    "hit the hay",
+    "hit it off",
+    "hit a dead end"
+   ],
+   "shelf": "idioms",
+   "meaning": "reach a point where further progress becomes impossible, every route blocked",
+   "example": "Their search for the old records hit a dead end at the flooded archive, so they started asking neighbours instead."
+  },
+  {
+   "kind": "gap",
+   "prompt": "His ______ desk holds one laptop, one pen and a deep contempt for novelty mugs.",
+   "term": "ascetic",
+   "choices": [
+    "opulent",
+    "ascetic",
+    "convivial",
+    "florid"
+   ],
+   "shelf": "classical",
+   "meaning": "practising severe self-discipline and avoiding pleasure, comfort and indulgence",
+   "example": "His ascetic desk holds one laptop, one pen and a deep contempt for novelty mugs."
+  },
+  {
+   "kind": "better",
+   "prompt": "absurdly out of date",
+   "term": "antediluvian",
+   "choices": [
+    "mercurial",
+    "antediluvian",
+    "ephemeral",
+    "prescient"
+   ],
+   "shelf": "classical",
+   "meaning": "so ancient and outdated it seems to date from before the great biblical flood",
+   "example": "The office printer runs on antediluvian drivers that only Gary still knows how to install."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "After one spin class he was ______ enough to negotiate with the vending machine.",
+   "term": "ravenous",
+   "choices": [
+    "venerable",
+    "apocryphal",
+    "ravenous",
+    "diaphanous"
+   ],
+   "shelf": "classical",
+   "meaning": "extremely hungry, with a fierce, eager appetite that demands food immediately",
+   "example": "After one spin class he was ravenous enough to negotiate with the vending machine."
+  },
+  {
+   "kind": "gap",
+   "prompt": "My brother was ______ all through the washing up, then reappeared asking what was for pudding.",
+   "term": "missing in action",
+   "choices": [
+    "in the driving seat",
+    "on the ball",
+    "missing in action",
+    "second to none"
+   ],
+   "shelf": "idioms",
+   "meaning": "absent without explanation exactly when needed, disappearing from expected duties; borrowed from military language",
+   "example": "My brother was missing in action all through the washing up, then reappeared asking what was for pudding."
+  },
+  {
+   "kind": "gap",
+   "prompt": "During the ______ between team leads, nobody knew who could approve leave, so everybody took some.",
+   "term": "interregnum",
+   "choices": [
+    "sortie",
+    "interregnum",
+    "agora",
+    "elegy"
+   ],
+   "shelf": "classical",
+   "meaning": "a period between reigns or governments, when normal authority is suspended",
+   "example": "During the interregnum between team leads, nobody knew who could approve leave, so everybody took some."
+  },
+  {
+   "kind": "better",
+   "prompt": "richly luxurious",
+   "term": "opulent",
+   "choices": [
+    "opulent",
+    "ascetic",
+    "decrepit",
+    "scant"
+   ],
+   "shelf": "classical",
+   "meaning": "richly luxurious and costly, displaying wealth through splendid lavish expense",
+   "example": "The hotel lobby was so opulent that the vending machine looked embarrassed."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The comment thread descended into ______ jokes about the CEO's surname.",
+   "term": "puerile",
+   "choices": [
+    "puerile",
+    "judicious",
+    "erudite",
+    "venerable"
+   ],
+   "shelf": "classical",
+   "meaning": "childishly silly and immature, showing foolish behaviour unsuited to adults",
+   "example": "The comment thread descended into puerile jokes about the CEO's surname."
+  },
+  {
+   "kind": "gap",
+   "prompt": "After the exam results he ran eight kilometres to ______, then came home hungry and cheerful.",
+   "term": "let off steam",
+   "choices": [
+    "spill the beans",
+    "break the ice",
+    "pass the buck",
+    "let off steam"
+   ],
+   "shelf": "idioms",
+   "meaning": "release building anger harmlessly through activity, avoiding quarrel with anybody nearby",
+   "example": "After the exam results he ran eight kilometres to let off steam, then came home hungry and cheerful."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The intern's farewell slideshow was a gentle ______ of every manager in the building.",
+   "term": "lampoon",
+   "choices": [
+    "penury",
+    "nadir",
+    "torpor",
+    "lampoon"
+   ],
+   "shelf": "classical",
+   "meaning": "a piece of satirical writing that mocks and ridicules a particular person or institution",
+   "example": "The intern's farewell slideshow was a gentle lampoon of every manager in the building."
+  },
+  {
+   "kind": "better",
+   "prompt": "very tasty",
+   "term": "delectable",
+   "choices": [
+    "venal",
+    "fetid",
+    "insipid",
+    "delectable"
+   ],
+   "shelf": "classical",
+   "meaning": "extremely delicious and delightful, whether describing food, drink or something lovely to look upon",
+   "example": "The delectable truffle cost more per gram than her phone plan."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "A ______ of streaming services means an evening spent choosing and none spent watching.",
+   "term": "surfeit",
+   "choices": [
+    "catharsis",
+    "dearth",
+    "surfeit",
+    "paucity"
+   ],
+   "shelf": "classical",
+   "meaning": "an excessive amount of something, especially food or drink, leaving people sickened",
+   "example": "A surfeit of streaming services means an evening spent choosing and none spent watching."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The student teacher was a ______, turning maths lessons into games of market stall bargaining.",
+   "term": "breath of fresh air",
+   "choices": [
+    "cross to bear",
+    "breath of fresh air",
+    "wet blanket",
+    "flash in the pan"
+   ],
+   "shelf": "idioms",
+   "meaning": "someone or something refreshingly different, bringing renewed energy and welcome change to dull surroundings",
+   "example": "The student teacher was a breath of fresh air, turning maths lessons into games of market stall bargaining."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The story of the founder coding the app in a single night is ______.",
+   "term": "apocryphal",
+   "choices": [
+    "indolent",
+    "frugal",
+    "apocryphal",
+    "convivial"
+   ],
+   "shelf": "classical",
+   "meaning": "widely told and repeated but probably untrue, or of doubtful authorship and uncertain origin",
+   "example": "The story of the founder coding the app in a single night is apocryphal."
+  },
+  {
+   "kind": "better",
+   "prompt": "overly dramatic",
+   "term": "histrionic",
+   "choices": [
+    "ascetic",
+    "histrionic",
+    "laconic",
+    "tacit"
+   ],
+   "shelf": "classical",
+   "meaning": "overly theatrical and exaggerated in behaviour, like a stage actor playing to the crowd",
+   "example": "His histrionic sigh at the Wi-Fi password rivalled any death scene at the Old Vic."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "There is a ______ of dashboards and not one answer to the actual question.",
+   "term": "plethora",
+   "choices": [
+    "paucity",
+    "plethora",
+    "catharsis",
+    "nadir"
+   ],
+   "shelf": "classical",
+   "meaning": "an amount so large it becomes a problem of its own",
+   "example": "There is a plethora of dashboards and not one answer to the actual question."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Forty players trialled in the heat; these eleven were the ______.",
+   "term": "cream of the crop",
+   "choices": [
+    "elephant in the room",
+    "end of an era",
+    "last straw",
+    "cream of the crop"
+   ],
+   "shelf": "idioms",
+   "meaning": "the finest people chosen from a larger group, better than everyone else considered",
+   "example": "Forty players trialled in the heat; these eleven were the cream of the crop."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Moving the vegetables under the rice was ______ no parent has ever missed.",
+   "term": "subterfuge",
+   "choices": [
+    "subterfuge",
+    "equanimity",
+    "philanthropy",
+    "clemency"
+   ],
+   "shelf": "classical",
+   "meaning": "deceitful trickery used to hide something, escape blame or achieve a goal",
+   "example": "Moving the vegetables under the rice was subterfuge no parent has ever missed."
+  },
+  {
+   "kind": "better",
+   "prompt": "foul-smelling",
+   "term": "fetid",
+   "choices": [
+    "insipid",
+    "gossamer",
+    "fetid",
+    "lustrous"
+   ],
+   "shelf": "classical",
+   "meaning": "smelling strongly and horribly of decay, rotting food or stale filth left lying around",
+   "example": "The fetid lunchbox under the desk had clearly been forgotten since the last sprint."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The ______ office thermostat decides between Sahara and Siberia every afternoon.",
+   "term": "capricious",
+   "choices": [
+    "munificent",
+    "succinct",
+    "capricious",
+    "lucid"
+   ],
+   "shelf": "classical",
+   "meaning": "given to sudden, unaccountable changes of mind or behaviour without reason",
+   "example": "The capricious office thermostat decides between Sahara and Siberia every afternoon."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The watchman scolds every child about the gate, then keeps bandages ready, having a ______ underneath.",
+   "term": "heart of gold",
+   "choices": [
+    "change of heart",
+    "finger in every pie",
+    "heart of gold",
+    "cross to bear"
+   ],
+   "shelf": "idioms",
+   "meaning": "genuinely kind generous nature hidden beneath gruff manner, helping others quietly without expecting reward",
+   "example": "The watchman scolds every child about the gate, then keeps bandages ready, having a heart of gold underneath."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The chequebook at the self-checkout was an ______, and the whole queue watched it happen.",
+   "term": "anachronism",
+   "choices": [
+    "elegy",
+    "edict",
+    "epiphany",
+    "anachronism"
+   ],
+   "shelf": "classical",
+   "meaning": "something wrongly placed in time, belonging to another period than its surroundings",
+   "example": "The chequebook at the self-checkout was an anachronism, and the whole queue watched it happen."
+  },
+  {
+   "kind": "better",
+   "prompt": "too scared to act",
+   "term": "pusillanimous",
+   "choices": [
+    "venerable",
+    "pusillanimous",
+    "truculent",
+    "pugnacious"
+   ],
+   "shelf": "classical",
+   "meaning": "cowardly and timid, lacking the courage or resolve to face danger or difficulty",
+   "example": "The pusillanimous committee postponed the decision until everyone had forgotten it."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "His ______ grin got him out of three parking tickets and one performance review.",
+   "term": "winsome",
+   "choices": [
+    "winsome",
+    "noxious",
+    "turgid",
+    "lugubrious"
+   ],
+   "shelf": "classical",
+   "meaning": "attractive and appealing in an innocent, charming manner that quickly wins people over",
+   "example": "His winsome grin got him out of three parking tickets and one performance review."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Uncle Ravi will drive anyone to the station ______, even at four in the morning.",
+   "term": "at the drop of a hat",
+   "choices": [
+    "at the drop of a hat",
+    "under the weather",
+    "against the run of play",
+    "by the skin of his teeth"
+   ],
+   "shelf": "idioms",
+   "meaning": "responding instantly, without hesitation, willing to leave within moments whenever someone merely suggests going",
+   "example": "Uncle Ravi will drive anyone to the station at the drop of a hat, even at four in the morning."
+  },
+  {
+   "kind": "gap",
+   "prompt": "A ______ editor: lavish praise on Monday, silence for the rest of the week.",
+   "term": "mercurial",
+   "choices": [
+    "mercurial",
+    "punctilious",
+    "frugal",
+    "corpulent"
+   ],
+   "shelf": "classical",
+   "meaning": "quick to change in mood or manner, and hard to predict",
+   "example": "A mercurial editor: lavish praise on Monday, silence for the rest of the week."
+  },
+  {
+   "kind": "better",
+   "prompt": "easily fooled",
+   "term": "credulous",
+   "choices": [
+    "erudite",
+    "credulous",
+    "truculent",
+    "astute"
+   ],
+   "shelf": "classical",
+   "meaning": "overly ready to believe things, easily deceived because trusting claims without evidence or doubt",
+   "example": "Credulous readers shared the story about the city banning Tuesdays."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "There is no ______ of opinions in the group chat, only of decisions.",
+   "term": "dearth",
+   "choices": [
+    "zenith",
+    "dearth",
+    "hubris",
+    "decorum"
+   ],
+   "shelf": "classical",
+   "meaning": "a scarcity or serious lack of something needed or wanted; too little available supply",
+   "example": "There is no dearth of opinions in the group chat, only of decisions."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Her brother had his ______ again, planning a mountain cafe while ignoring the leaking tap.",
+   "term": "head in the clouds",
+   "choices": [
+    "nose to the grindstone",
+    "back to the wall",
+    "head in the clouds",
+    "finger on the pulse"
+   ],
+   "shelf": "idioms",
+   "meaning": "daydreaming unrealistically, ignoring practical details while imagining impossible pleasant futures",
+   "example": "Her brother had his head in the clouds again, planning a mountain cafe while ignoring the leaking tap."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Forty phones announcing forty notifications made a ______ the meeting never recovered from.",
+   "term": "cacophony",
+   "choices": [
+    "cacophony",
+    "vestige",
+    "repose",
+    "reverie"
+   ],
+   "shelf": "classical",
+   "meaning": "a harsh, jarring mixture of loud, unpleasant sounds heard together",
+   "example": "Forty phones announcing forty notifications made a cacophony the meeting never recovered from."
+  },
+  {
+   "kind": "better",
+   "prompt": "very talkative",
+   "term": "loquacious",
+   "choices": [
+    "loquacious",
+    "venal",
+    "lucid",
+    "laconic"
+   ],
+   "shelf": "classical",
+   "meaning": "talking a great deal, easily and constantly, often more than listeners would like",
+   "example": "The loquacious driver covered his divorce, his diet and three conspiracy theories before the second traffic light."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The correlation is ______; both lines are just following the weather.",
+   "term": "spurious",
+   "choices": [
+    "ravenous",
+    "spurious",
+    "salient",
+    "garrulous"
+   ],
+   "shelf": "classical",
+   "meaning": "not genuine, or not really connected to what it claims",
+   "example": "The correlation is spurious; both lines are just following the weather."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The plumber fixed it in an hour and it still ______.",
+   "term": "cost an arm and a leg",
+   "choices": [
+    "broke the ice",
+    "hit the hay",
+    "cost an arm and a leg",
+    "missed the boat"
+   ],
+   "shelf": "idioms",
+   "meaning": "extremely expensive, costing enough that paying leaves ordinary household finances visibly damaged",
+   "example": "The plumber fixed it in an hour and it still cost an arm and a leg."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The office's enthusiasm for standing desks proved ______; they are now expensive coat racks.",
+   "term": "ephemeral",
+   "choices": [
+    "ephemeral",
+    "insatiable",
+    "venerable",
+    "inexorable"
+   ],
+   "shelf": "classical",
+   "meaning": "lasting only a very brief time, fading quickly away and leaving nothing permanent behind",
+   "example": "The office's enthusiasm for standing desks proved ephemeral; they are now expensive coat racks."
+  },
+  {
+   "kind": "better",
+   "prompt": "extremely generous",
+   "term": "munificent",
+   "choices": [
+    "frugal",
+    "noxious",
+    "munificent",
+    "venal"
+   ],
+   "shelf": "classical",
+   "meaning": "extremely generous, giving money and gifts freely and lavishly with great liberality",
+   "example": "The munificent founder donated a library, named after himself in very large letters."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "She took ______ notes during the lecture and never looked at them again.",
+   "term": "copious",
+   "choices": [
+    "ravenous",
+    "copious",
+    "timorous",
+    "corpulent"
+   ],
+   "shelf": "classical",
+   "meaning": "plentiful and abundant; produced or supplied in a large, generous amount or quantity",
+   "example": "She took copious notes during the lecture and never looked at them again."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Grandfather ______ before the second innings ended, trusting somebody would report the score at breakfast.",
+   "term": "hit the hay",
+   "choices": [
+    "broke the ice",
+    "let the cat out of the bag",
+    "hit the big time",
+    "hit the hay"
+   ],
+   "shelf": "idioms",
+   "meaning": "head towards bedtime sleep, admitting tiredness rather than watching another late programme",
+   "example": "Grandfather hit the hay before the second innings ended, trusting somebody would report the score at breakfast."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The ______ contractor spoke four words all week, and three were 'that's gonna cost'.",
+   "term": "taciturn",
+   "choices": [
+    "convivial",
+    "loquacious",
+    "taciturn",
+    "histrionic"
+   ],
+   "shelf": "classical",
+   "meaning": "habitually silent and reserved, rarely speaking and saying very little",
+   "example": "The taciturn contractor spoke four words all week, and three were 'that's gonna cost'."
+  },
+  {
+   "kind": "better",
+   "prompt": "empty of any real thought",
+   "term": "vacuous",
+   "choices": [
+    "sagacious",
+    "salient",
+    "vacuous",
+    "erudite"
+   ],
+   "shelf": "classical",
+   "meaning": "empty of thought, intelligence or meaning; showing a blank, mindless lack of ideas",
+   "example": "The influencer delivered a vacuous monologue about living your truth to a ring light."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "Standups are not a ______; a broken plan stays broken at nine in the morning.",
+   "term": "panacea",
+   "choices": [
+    "vestige",
+    "reverie",
+    "soliloquy",
+    "panacea"
+   ],
+   "shelf": "classical",
+   "meaning": "a single cure imagined to fix every ailment",
+   "example": "Standups are not a panacea; a broken plan stays broken at nine in the morning."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Give him a plate of hot jalebis and a cricket match, and my brother is ______ until sundown.",
+   "term": "in seventh heaven",
+   "choices": [
+    "in hot water",
+    "in a flap",
+    "down the tubes",
+    "in seventh heaven"
+   ],
+   "shelf": "idioms",
+   "meaning": "extremely happy inside perfect contentment, delighted enough that ordinary worries briefly disappear",
+   "example": "Give him a plate of hot jalebis and a cricket match, and my brother is in seventh heaven until sundown."
+  },
+  {
+   "kind": "gap",
+   "prompt": "Her ______ memory holds every birthday and every grudge.",
+   "term": "prodigious",
+   "choices": [
+    "nebulous",
+    "feckless",
+    "prodigious",
+    "vapid"
+   ],
+   "shelf": "classical",
+   "meaning": "remarkably great in size, amount or degree; impressive, enormous and quite astonishing",
+   "example": "Her prodigious memory holds every birthday and every grudge."
+  },
+  {
+   "kind": "better",
+   "prompt": "reckless with money",
+   "term": "prodigal",
+   "choices": [
+    "prodigal",
+    "parsimonious",
+    "miserly",
+    "ascetic"
+   ],
+   "shelf": "classical",
+   "meaning": "spending money or resources wastefully and freely, with reckless extravagance and little thought",
+   "example": "The prodigal subscriber pays for four gyms and visits none."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The usually ______ CFO became chatty only when the numbers were good.",
+   "term": "reticent",
+   "choices": [
+    "garrulous",
+    "loquacious",
+    "convivial",
+    "reticent"
+   ],
+   "shelf": "classical",
+   "meaning": "reluctant to speak openly or share thoughts, keeping feelings and facts private",
+   "example": "The usually reticent CFO became chatty only when the numbers were good."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The question about her childhood dreams came ______, and she laughed before answering honestly.",
+   "term": "out of left field",
+   "choices": [
+    "hook, line and sinker",
+    "out of left field",
+    "hand to mouth",
+    "on easy street"
+   ],
+   "shelf": "idioms",
+   "meaning": "arriving suddenly from unexpected direction, surprising everyone with something completely unrelated",
+   "example": "The question about her childhood dreams came out of left field, and she laughed before answering honestly."
+  },
+  {
+   "kind": "gap",
+   "prompt": "It is a ______ argument: every step is clean except the one that matters.",
+   "term": "specious",
+   "choices": [
+    "laudable",
+    "lucid",
+    "specious",
+    "ravenous"
+   ],
+   "shelf": "classical",
+   "meaning": "looking sound at first glance but false underneath",
+   "example": "It is a specious argument: every step is clean except the one that matters."
+  },
+  {
+   "kind": "better",
+   "prompt": "too lazy to bother",
+   "term": "indolent",
+   "choices": [
+    "punctilious",
+    "indolent",
+    "astute",
+    "truculent"
+   ],
+   "shelf": "classical",
+   "meaning": "habitually lazy, avoiding work and any effort that could possibly be skipped",
+   "example": "The indolent cat supervised the unpacking from the one box nobody could move."
+  }
+ ],
+ [
+  {
+   "kind": "gap",
+   "prompt": "The ______ hospital soup tasted mostly of warm water and good intentions.",
+   "term": "insipid",
+   "choices": [
+    "mercurial",
+    "insipid",
+    "pugnacious",
+    "opulent"
+   ],
+   "shelf": "classical",
+   "meaning": "lacking flavour or taste entirely; also dull, bland and without anything interesting about it",
+   "example": "The insipid hospital soup tasted mostly of warm water and good intentions."
+  },
+  {
+   "kind": "gap",
+   "prompt": "They shook hands at the net, ______, and split a plate of chips afterwards.",
+   "term": "no hard feelings",
+   "choices": [
+    "down the tubes",
+    "no hard feelings",
+    "hammer and tongs",
+    "hand to mouth"
+   ],
+   "shelf": "idioms",
+   "meaning": "without resentment after a defeat or quarrel, the past grievance genuinely forgotten between both sides",
+   "example": "They shook hands at the net, no hard feelings, and split a plate of chips afterwards."
+  },
+  {
+   "kind": "gap",
+   "prompt": "The ______ office quiz ended only when facilities cut the microphone.",
+   "term": "raucous",
+   "choices": [
+    "raucous",
+    "frugal",
+    "somnolent",
+    "diaphanous"
+   ],
+   "shelf": "classical",
+   "meaning": "harsh, loud and rowdy sounding, disturbing everyone nearby with noisy, jarring disorder",
+   "example": "The raucous office quiz ended only when facilities cut the microphone."
+  },
+  {
+   "kind": "better",
+   "prompt": "slow to get the point",
+   "term": "obtuse",
+   "choices": [
+    "perspicacious",
+    "obtuse",
+    "lucid",
+    "urbane"
+   ],
+   "shelf": "classical",
+   "meaning": "slow to understand or perceive, sometimes deliberately stupid about something perfectly obvious",
+   "example": "He was being obtuse about the dishes, as if the sink were someone else's."
+  }
+ ]
+]

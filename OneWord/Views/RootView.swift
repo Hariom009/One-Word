@@ -18,7 +18,7 @@ import SwiftUI
 /// The window's sections. Search and Settings sit outside the list (pinned to the
 /// top and bottom of the sidebar); the rest are list rows.
 enum Pane: Hashable, Identifiable {
-    case home, history, practice, bookmarks, profile, search, dictionaries, settings
+    case home, round, history, practice, bookmarks, profile, search, dictionaries, settings
 
     var id: Self { self }
 
@@ -26,13 +26,14 @@ enum Pane: Hashable, Identifiable {
     /// launches straight into that pane. Nil for anything but a pane title.
     static var launchPane: Pane? {
         guard let name = ProcessInfo.processInfo.environment["ONEWORD_PANE"] else { return nil }
-        return [Pane.home, .history, .practice, .bookmarks, .profile, .search, .dictionaries, .settings]
+        return [Pane.home, .round, .history, .practice, .bookmarks, .profile, .search, .dictionaries, .settings]
             .first { $0.title.lowercased() == name.lowercased() }
     }
 
     var title: String {
         switch self {
         case .home: "Home"
+        case .round: "Daily Round"
         case .history: "History"
         case .practice: "Practice"
         case .bookmarks: "Bookmarks"
@@ -53,6 +54,7 @@ enum Pane: Hashable, Identifiable {
     var glyph: Glyph {
         switch self {
         case .home: .home
+        case .round: .round
         case .history: .history
         case .practice: .practice
         case .bookmarks: .bookmarks
@@ -71,6 +73,8 @@ struct RootView: View {
     @State private var columns: NavigationSplitViewVisibility = .all
     /// Settings can hide the Practice row; the pane itself is unreachable then.
     @AppStorage("practiceEnabled") private var practiceEnabled = true
+    /// Read only so the reminders follow the dictionary you switch to.
+    @AppStorage("dictionaryID", store: AppGroup.defaults) private var dictionaryID = Wordbook.everydayEnglish.id
     /// Set in Profile. Empty means "keep following the account".
     /// The picture is `AccountAvatar`'s own business, so only the name is read here.
     @AppStorage("profileName") private var profileName = ""
@@ -93,6 +97,7 @@ struct RootView: View {
     /// shell goes through it.
     @Environment(\.doodle) private var doodle
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -104,13 +109,17 @@ struct RootView: View {
             } else if Features.accounts {
                 if auth.isSignedIn { shell } else { SignInView() }
             } else {
-                // No account: the front door only asks your name, once.
+                // No account: the front door only asks which words you know, once.
                 if onboarded { shell } else { WelcomeView() }
             }
         }
         // Here rather than in ProfileView: the gate needs the answer before anything
         // renders, and the sidebar shows who you are whether or not Profile is opened.
         .task { auth.restore() }
+        // Coming and going both: whatever changed the coming days' words in between — a new
+        // dictionary, a widget refresh, a catch — is in the reminders before the app sleeps.
+        .onChange(of: scenePhase) { Reminder.reschedule() }
+        .onChange(of: dictionaryID) { Reminder.reschedule() }
         // Over the whole window, not the button: the browser round trip owns the
         // screen until it resolves, and nothing behind it should take a click.
         .busy(auth.busy, theme: Theme.of(scheme, doodle))
@@ -132,12 +141,13 @@ struct RootView: View {
     }
 
     /// The phone's sections, in tab order. Every other pane pushes onto the tab
-    /// that asked for it: Bookmarks and Settings from Profile's rows. The third tab
-    /// is Practice where the build ships it and the setting leaves it on, Dictionaries
+    /// that asked for it: Bookmarks and Settings from Profile's rows. After the round comes
+    /// Practice where the build ships it and the setting leaves it on, Dictionaries
     /// otherwise — Home's chip reaches the shelf either way. Search goes last: on
     /// iOS 26 it detaches into its own button at the trailing edge, as in Music.
     private var tabOrder: [Pane] {
-        [.home] + (Features.history ? [.history] : [])
+        // ponytail: five is all a phone's bar holds, so turning History on needs one to go.
+        [.home, .round] + (Features.history ? [.history] : [])
             + [Features.practice && practiceEnabled ? .practice : .dictionaries, .profile, .search]
     }
     /// One path per tab, so Settings pushed from Profile doesn't also sit on Home.
@@ -169,7 +179,7 @@ struct RootView: View {
             }
         }
         .tint(doodle.appearance.paintsPalette ? t.accent : nil)
-        // The third tab can swap under you (the Practice switch): a
+        // The tab after the round can swap under you (the Practice switch): a
         // selection no tab carries shows an empty window, so land on Home instead.
         .onChange(of: tabOrder) { if !tabOrder.contains(pane) { pane = .home } }
     }
@@ -217,6 +227,7 @@ struct RootView: View {
     @ViewBuilder private func detail(_ pane: Pane, route: Binding<Pane>) -> some View {
         switch pane {
         case .home:         HomeView(pane: route)
+        case .round:        RoundView()
         case .history:      HistoryView()
         case .practice:     SentenceView()
         case .bookmarks:    WordListView(wordbook: .saved)
@@ -236,7 +247,7 @@ struct RootView: View {
             pane = picked
         }
         return List(selection: selection) {
-            ForEach([Pane.home, .history, .practice, .bookmarks]
+            ForEach([Pane.home, .round, .history, .practice, .bookmarks]
                         .filter { $0 != .practice || (Features.practice && practiceEnabled) }
                         .filter { $0 != .history || Features.history }) { item in
                 row(item).tag(Optional(item))

@@ -29,7 +29,10 @@ struct MonthCalendar: View {
 
     private let calendar = Calendar.current
     /// A pointer is happy with 34×30; a thumb wants 44.
-    private var cell: CGSize { isPhone ? CGSize(width: 44, height: 40) : CGSize(width: 34, height: 30) }
+    private var cell: CGSize { isPhone ? CGSize(width: 44, height: 44) : CGSize(width: 34, height: 30) }
+
+    /// The month arrows and the ⓘ, side by side: they need the room itself, not an overlap.
+    private var button: CGFloat { isPhone ? 44 : 24 }
 
     init(selection: Binding<Date>, latest: Date = .now, earliest: Date? = nil, info: String? = nil,
          onPick: @escaping (Date) -> Void) {
@@ -85,6 +88,7 @@ struct MonthCalendar: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(t.ink)
                     .contentTransition(.numericText())
+                    .fingerSized()
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
@@ -94,7 +98,7 @@ struct MonthCalendar: View {
                     Image(systemName: "info.circle")
                         .font(.system(size: 13))
                         .foregroundStyle(t.muted)
-                        .frame(width: 24, height: 24)
+                        .frame(width: button, height: button)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -147,7 +151,7 @@ struct MonthCalendar: View {
             Image(systemName: symbol)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(t.ink)
-                .frame(width: 24, height: 24)
+                .frame(width: button, height: button)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -230,11 +234,12 @@ struct MonthCalendar: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(t.hairline, in: Capsule())
-                    .contentShape(Capsule())
+                    .fingerSized()
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
             .padding(.top, 10)
+            .padding(.vertical, isTouch ? -9 : 0)   // the pill's own 27, not the 44 around it
         }
     }
 
